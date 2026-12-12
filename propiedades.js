@@ -84,8 +84,7 @@ export function cardTemplate(propiedad) {
             <div class="slides">
                 ${imgs}
             </div>
-            <button class="prev" type="button">‹</button>
-            <button class="next" type="button">›</button>
+            ${p.imagenes.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
             <span class="badge">${p.operacion}</span>
         </div>
 
@@ -180,26 +179,26 @@ export function detalleTemplate(propiedad, catalogo) {
         </div>
 
         <!-- Galería principal -->
-        <div class="detail-gallery">
+        <div class="detail-gallery" data-galeria role="region" aria-label="Fotos de la propiedad">
             <div class="gallery-main">
                 <div class="detail-slider slider">
                     <div class="slides">
-                        ${p.imagenes.map(src => `<img src="${src}" alt="${p.titulo}" />`).join("")}
+                        ${p.imagenes.map((src, i) => `<img src="${src}" alt="${p.titulo} · Foto ${i + 1}"${i ? ' loading="lazy"' : ''} />`).join("")}
                     </div>
-                    <button class="prev">‹</button>
-                    <button class="next">›</button>
-                    <div class="gallery-counter">
+                    ${p.imagenes.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
+                    <button class="gallery-zoom" type="button" data-ampliar-foto>Ampliar foto</button>
+                    <div class="gallery-counter" role="status" aria-atomic="true">
                         <span class="current">1</span> / <span class="total">${p.imagenes.length}</span>
                     </div>
                 </div>
             </div>
-            <div class="gallery-thumbnails">
+            ${p.imagenes.length > 1 ? `<div class="gallery-thumbnails" role="group" aria-label="Elegir foto">
                 ${p.imagenes.map((src, index) => `
-                    <div class="thumbnail ${index === 0 ? 'active' : ''}" data-index="${index}">
-                        <img src="${src}" alt="Imagen ${index + 1}" />
-                    </div>
+                    <button type="button" class="thumbnail" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}">
+                        <img src="${src}" alt="" loading="lazy" />
+                    </button>
                 `).join("")}
-            </div>
+            </div>` : ''}
         </div>
 
         <!-- Información principal -->

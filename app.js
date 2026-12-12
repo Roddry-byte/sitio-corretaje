@@ -163,8 +163,9 @@ function mostrarDetalle(propiedad, catalogo) {
 
     const detalleSection = showSection("detalle-propiedad");
 
-    const slider = document.querySelector("#detalle-propiedad .slider");
-    if (slider) initSlider(slider);
+    const galeria = detalle.querySelector('[data-galeria]');
+    const slider = galeria?.querySelector('.slider');
+    if (slider) initSlider(slider, galeria);
     initLightbox(detalle);
 
     setTimeout(ensureRelatedCarouselInit, 100);
@@ -279,11 +280,13 @@ document.addEventListener("DOMContentLoaded", () => {
 /**
  * Carruseles individuales de propiedades
  */
-export function initSlider(slider) {
+export function initSlider(slider, galeria = null) {
     const slides = slider.querySelector(".slides");
     const imgs = slides ? slides.querySelectorAll("img") : [];
     const prev = slider.querySelector(".prev");
     const next = slider.querySelector(".next");
+    const miniaturas = galeria?.querySelectorAll('.thumbnail') ?? [];
+    const contador = galeria?.querySelector('.gallery-counter .current');
     let idx = 0;
     let autoSlideTimer = null;
 
@@ -291,9 +294,10 @@ export function initSlider(slider) {
 
     const show = (i) => {
         idx = (i + imgs.length) % imgs.length;
-        if (slides) {
-            slides.style.transform = `translateX(-${idx * 100}%)`;
-        }
+        slides.style.transform = `translateX(-${idx * 100}%)`;
+        slider.dataset.fotoActual = String(idx);
+        if (contador) contador.textContent = String(idx + 1);
+        miniaturas.forEach((boton, indice) => boton.setAttribute('aria-pressed', String(indice === idx)));
     };
 
     const stopAutoSlide = () => {
@@ -304,7 +308,7 @@ export function initSlider(slider) {
     };
 
     const startAutoSlide = () => {
-        if (imgs.length <= 1 || autoSlideTimer !== null) return;
+        if (galeria || imgs.length <= 1 || autoSlideTimer !== null) return;
         autoSlideTimer = setInterval(() => {
             show(idx + 1);
         }, 4000);
@@ -325,6 +329,12 @@ export function initSlider(slider) {
         show(idx + 1);
         restartAutoSlide();
     });
+    miniaturas.forEach((boton, indice) => boton.addEventListener('click', () => show(indice)));
+    galeria?.addEventListener('keydown', evento => {
+        if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
+        evento.preventDefault();
+        show(idx + (evento.key === 'ArrowRight' ? 1 : -1));
+    });
 
     // Configurar el contenedor de slides sin modificar el width
     if (slides) {
@@ -339,6 +349,7 @@ export function initSlider(slider) {
     }
 
     show(0);
+    if (galeria || imgs.length < 2) return;
 
     const handleVisibility = (isVisible) => {
         if (isVisible) {
@@ -409,6 +420,7 @@ let lightboxEl;
 let lightboxImg;
 let lightboxPrev;
 let lightboxNext;
+let lightboxCounter;
 let lightboxImages = [];
 let lightboxIndex = 0;
 
@@ -417,25 +429,31 @@ const updateLightboxImage = () => {
     const current = lightboxImages[lightboxIndex];
     lightboxImg.src = current?.src || "";
     lightboxImg.alt = current?.alt || "";
+    lightboxCounter.textContent = `${lightboxIndex + 1} de ${lightboxImages.length}`;
 };
 
 const ensureLightbox = () => {
     if (lightboxEl) return;
 
-    lightboxEl = document.createElement('div');
+    lightboxEl = document.createElement('dialog');
     lightboxEl.classList.add('lightbox');
-
-    lightboxImg = document.createElement('img');
-    lightboxPrev = document.createElement('button');
-    lightboxNext = document.createElement('button');
-
-    lightboxPrev.className = 'lb-btn lb-prev';
-    lightboxPrev.textContent = '‹';
-    lightboxNext.className = 'lb-btn lb-next';
-    lightboxNext.textContent = '›';
-
-
-    lightboxEl.append(lightboxImg, lightboxPrev, lightboxNext);
+    lightboxEl.setAttribute('aria-label', 'Fotos ampliadas de la propiedad');
+    lightboxEl.innerHTML = `
+        <div class="lb-content">
+            <div class="lb-header">
+                <span class="lb-counter" role="status" aria-atomic="true"></span>
+                <button class="lb-btn lb-close" type="button" autofocus>Cerrar</button>
+            </div>
+            <div class="lb-stage">
+                <button class="lb-btn lb-prev" type="button" aria-label="Foto anterior">‹</button>
+                <img alt="">
+                <button class="lb-btn lb-next" type="button" aria-label="Foto siguiente">›</button>
+            </div>
+        </div>`;
+    lightboxImg = lightboxEl.querySelector('img');
+    lightboxPrev = lightboxEl.querySelector('.lb-prev');
+    lightboxNext = lightboxEl.querySelector('.lb-next');
+    lightboxCounter = lightboxEl.querySelector('.lb-counter');
     document.body.appendChild(lightboxEl);
 
     const cycle = (step) => {
@@ -444,47 +462,47 @@ const ensureLightbox = () => {
         updateLightboxImage();
     };
 
-    lightboxPrev.addEventListener('click', (e) => {
-        e.stopPropagation();
-        cycle(-1);
+    lightboxPrev.addEventListener('click', () => cycle(-1));
+    lightboxNext.addEventListener('click', () => cycle(1));
+    lightboxEl.querySelector('.lb-close').addEventListener('click', () => lightboxEl.close());
+    lightboxEl.addEventListener('click', evento => {
+        if (evento.target === lightboxEl) lightboxEl.close();
     });
-
-    lightboxNext.addEventListener('click', (e) => {
-        e.stopPropagation();
-        cycle(1);
+    lightboxEl.addEventListener('keydown', evento => {
+        if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
+        evento.preventDefault();
+        cycle(evento.key === 'ArrowRight' ? 1 : -1);
     });
-
-    lightboxEl.addEventListener('click', () => {
-        lightboxEl.classList.remove('show');
+    lightboxEl.addEventListener('close', () => {
         lightboxImages = [];
+        lightboxImg.removeAttribute('src');
     });
 };
 
+function mostrarFotoAmpliada(fotos, indice) {
+    if (!fotos.length) return;
+    ensureLightbox();
+    lightboxImages = [...fotos];
+    lightboxIndex = Math.max(0, Math.min(indice, fotos.length - 1));
+    lightboxPrev.hidden = lightboxNext.hidden = fotos.length === 1;
+    updateLightboxImage();
+    lightboxEl.showModal();
+}
 
 export function initLightbox(container = document) {
-    ensureLightbox();
-
-    const scope = container instanceof Element ? container : document;
-    const images = scope.querySelectorAll?.('.property__media img') || [];
-
-    images.forEach((img) => {
+    container.querySelectorAll('.property__media img').forEach(img => {
         if (img.dataset.lightboxBound === 'true') return;
-
         img.dataset.lightboxBound = 'true';
         img.style.cursor = 'zoom-in';
-
         img.addEventListener('click', () => {
-            const slider = img.closest('.slider');
-            const slides = slider?.querySelectorAll('.slides img');
-            if (!slides || !slides.length) return;
-
-            lightboxImages = Array.from(slides);
-            lightboxIndex = lightboxImages.indexOf(img);
-            if (lightboxIndex < 0) lightboxIndex = 0;
-
-            updateLightboxImage();
-            lightboxEl?.classList.add('show');
+            const fotos = [...img.closest('.slider').querySelectorAll('.slides img')];
+            mostrarFotoAmpliada(fotos, fotos.indexOf(img));
         });
+    });
+    const ampliar = container.querySelector('[data-ampliar-foto]');
+    if (ampliar) ampliar.addEventListener('click', () => {
+        const slider = ampliar.closest('.slider');
+        mostrarFotoAmpliada(slider.querySelectorAll('.slides img'), Number(slider.dataset.fotoActual ?? 0));
     });
 }
 
@@ -702,6 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
     destacadosListos = inicial.then(({ propiedades }) => {
         for (const p of propiedades) catalogo.set(p.id, p);
         renderPropiedadesDestacadas(propiedades, initSlider);
+        initLightbox($('#propiedades-destacadas'));
     }).catch(() => {
         $('#propiedades-destacadas').textContent = 'El catálogo no está disponible en este momento.';
     });
