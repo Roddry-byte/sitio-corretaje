@@ -1,4 +1,4 @@
-import { $, validateEmail } from './utils.js';
+import { $, CLP, validateEmail } from './utils.js';
 import { cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
 import { buscarPropiedades } from './catalogo.js';
 import { renderPrefabricadas } from './prefabricadas.js';
@@ -125,7 +125,7 @@ const initializeDetailMap = (propiedad, scope) => {
 
 
 const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
 };
 
 const showSection = (sectionId) => {
@@ -180,102 +180,6 @@ function mostrarDetalle(propiedad, catalogo) {
 // ============================
 // CARRUSELES
 // ============================
-
-/**
- * Carrusel principal de la página de inicio
- */
-document.addEventListener("DOMContentLoaded", () => {
-    const carousel = document.querySelector(".carousel");
-    const track = document.querySelector(".carousel__track");
-    const slides = document.querySelectorAll(".carousel__slide");
-    const indicators = document.querySelectorAll(".carousel__indicators button");
-    const prevBtn = document.querySelector(".carousel__btn.prev");
-    const nextBtn = document.querySelector(".carousel__btn.next");
-
-    if (!track || slides.length === 0) return;
-
-    let currentIndex = 0;
-    const slideCount = slides.length;
-    let autoSlideInterval = null;
-
-    const showSlide = (index) => {
-        track.style.transform = `translateX(-${index * 100}%)`;
-        indicators.forEach((dot, i) =>
-            dot.classList.toggle("active", i === index)
-        );
-    };
-
-    const nextSlide = () => {
-        currentIndex = (currentIndex + 1) % slideCount;
-        showSlide(currentIndex);
-    };
-
-    const prevSlide = () => {
-        currentIndex = (currentIndex - 1 + slideCount) % slideCount;
-        showSlide(currentIndex);
-    };
-
-    // Eventos de botones
-    if (nextBtn) nextBtn.addEventListener("click", nextSlide);
-    if (prevBtn) prevBtn.addEventListener("click", prevSlide);
-
-    // Indicadores clickeables
-    indicators.forEach((dot, i) => {
-        dot.addEventListener("click", () => {
-            currentIndex = i;
-            showSlide(currentIndex);
-        });
-    });
-
-        const stopAutoSlide = () => {
-        if (autoSlideInterval !== null) {
-            clearInterval(autoSlideInterval);
-            autoSlideInterval = null;
-        }
-    };
-
-    const startAutoSlide = () => {
-        if (autoSlideInterval === null) {
-            autoSlideInterval = setInterval(nextSlide, 4000);
-        }
-    };
-
-    const isCarouselVisible = () => {
-        if (!carousel) return false;
-        const rect = carousel.getBoundingClientRect();
-        const { innerHeight, innerWidth } = window;
-        return (
-            rect.width > 0 &&
-            rect.height > 0 &&
-            rect.bottom > 0 &&
-            rect.right > 0 &&
-            rect.top < innerHeight &&
-            rect.left < innerWidth
-        );
-    };
-
-    if (carousel && "IntersectionObserver" in window) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    startAutoSlide();
-                } else {
-                    stopAutoSlide();
-                }
-            });
-        }, { threshold: 0.1 });
-
-        observer.observe(carousel);
-
-        if (isCarouselVisible()) {
-            startAutoSlide();
-        }
-    } else {
-        startAutoSlide();
-    }
-
-    showSlide(0);
-});
 
 /**
  * Carruseles individuales de propiedades
@@ -565,7 +469,7 @@ export function renderPropiedades(lista) {
     
     if (!lista.length) {
         cardsCompra.innerHTML =
-            `<p style="padding:1rem;text-align:center;color:#6b7280">
+            `<p class="catalog-empty">
                 No encontramos resultados. Ajusta los filtros y vuelve a intentar.
             </p>`;
             cardsCompra.setAttribute('data-results-count', '0');
@@ -596,10 +500,76 @@ function abrirSeccion(id) {
     scrollToTop();
 }
 
-function actualizarFavorito(boton) {
-    const activo = localStorage.getItem('corretaje:favorito:' + boton.dataset.favorito) === '1';
-    boton.setAttribute('aria-pressed', String(activo));
-    boton.textContent = activo ? 'Quitar favorito' : 'Guardar favorito';
+const seleccion = new Set();
+const favoritosVolatiles = new Set();
+let pintarCatalogo;
+let soloFavoritos = false;
+let retornoFicha;
+
+function esFavorito(id) {
+    try { return localStorage.getItem('corretaje:favorito:' + id) === '1'; }
+    catch { return favoritosVolatiles.has(id); }
+}
+
+function sincronizarControles() {
+    for (const boton of document.querySelectorAll('[data-favorito]')) {
+        const activo = esFavorito(boton.dataset.favorito);
+        boton.setAttribute('aria-pressed', String(activo));
+        if (boton.dataset.etiqueta) {
+            boton.textContent = activo ? '♥' : '♡';
+            boton.setAttribute('aria-label', (activo ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + boton.dataset.etiqueta);
+        } else {
+            boton.textContent = activo ? 'Quitar favorito' : 'Guardar favorito';
+        }
+    }
+    for (const boton of document.querySelectorAll('[data-comparar]')) {
+        const activo = seleccion.has(boton.dataset.comparar);
+        boton.setAttribute('aria-pressed', String(activo));
+        boton.textContent = activo ? 'Seleccionada' : 'Comparar';
+    }
+    $('#contador-favoritos').textContent = [...catalogo.keys()].filter(esFavorito).length;
+    $('#barra-comparar').hidden = !seleccion.size;
+    $('#estado-comparar').textContent = seleccion.size === 1 ? '1 seleccionada · Agrega otra para comparar' : seleccion.size + ' seleccionadas de 3';
+    $('#abrir-comparar').disabled = seleccion.size < 2;
+}
+
+function abrirComparacion() {
+    const propiedades = [...seleccion].map(id => catalogo.get(id)).filter(Boolean);
+    if (propiedades.length < 2) return;
+    const tabla = document.createElement('table');
+    const encabezado = tabla.createTHead().insertRow();
+    const cuerpo = tabla.createTBody();
+    function celda(fila, etiqueta, contenido, alcance) {
+        const nodo = document.createElement(etiqueta);
+        if (alcance) nodo.scope = alcance;
+        if (typeof contenido === 'string') nodo.textContent = contenido;
+        else nodo.append(contenido);
+        fila.append(nodo);
+    }
+    celda(encabezado, 'th', 'Característica', 'col');
+    for (const propiedad of propiedades) {
+        const ficha = document.createElement('a');
+        ficha.href = '#propiedad=' + encodeURIComponent(propiedad.id);
+        ficha.textContent = propiedad.titulo;
+        celda(encabezado, 'th', ficha, 'col');
+    }
+    const campos = [
+        ['Comuna', p => p.comuna],
+        ['Operación', p => p.operacion],
+        ['Tipo', p => p.tipo],
+        ['Precio', p => '$' + CLP(p.precio) + (p.operacion === 'Arriendo' ? ' CLP / mes' : ' CLP total')],
+        ['Superficie útil', p => p.superficieUtil + ' m²'],
+        ['Dormitorios', p => p.dormitorios ? String(p.dormitorios) : 'No aplica'],
+        ['Baños', p => String(p.banos || 0)],
+        ['Estacionamientos', p => String(p.estacionamientos || 0)],
+    ];
+    for (const [nombre, valor] of campos) {
+        const fila = cuerpo.insertRow();
+        celda(fila, 'th', nombre, 'row');
+        propiedades.forEach(p => celda(fila, 'td', valor(p)));
+    }
+    $('#contenido-comparar').replaceChildren(tabla);
+    $('#dialogo-comparar').showModal();
 }
 
 async function mostrarRuta() {
@@ -630,7 +600,10 @@ async function mostrarRuta() {
             return;
         }
         mostrarDetalle(propiedad, [...catalogo.values()]);
-        try { actualizarFavorito($('[data-favorito]', panel)); } catch { /* Almacenamiento deshabilitado. */ }
+        sincronizarControles();
+        const titulo = $('.detail-title', panel);
+        titulo?.setAttribute('tabindex', '-1');
+        titulo?.focus({ preventScroll: true });
     } catch {
         if (window.location.hash.slice(1) === destino) panel.textContent = 'No pudimos cargar la ficha. Vuelve al catálogo para reintentar.';
     }
@@ -661,31 +634,84 @@ document.addEventListener('click', async evento => {
         evento.preventDefault();
         if (enlace.hash === '#contacto') prepararConsulta(enlace);
         abrirSeccion(enlace.hash.slice(1));
+        const destino = document.getElementById(enlace.hash.slice(1));
+        const titulo = destino.querySelector('h1, h2');
         if (enlace.hash === '#contacto' && (enlace.dataset.modelo || enlace.dataset.propiedad)) {
             $('#nombre').focus({ preventScroll: true });
+        } else {
+            titulo?.setAttribute('tabindex', '-1');
+            titulo?.focus({ preventScroll: true });
         }
         return;
     }
     if (evento.target.closest('#volver-listado')) {
-        abrirSeccion('compra');
+        const anterior = retornoFicha;
+        retornoFicha = undefined;
+        abrirSeccion(anterior?.seccion ?? 'compra');
+        if (anterior) {
+            window.scrollTo({ top: anterior.scroll, behavior: 'instant' });
+            if (anterior.enlace.isConnected) anterior.enlace.focus({ preventScroll: true });
+        } else {
+            const titulo = $('#catalogo-titulo');
+            titulo.setAttribute('tabindex', '-1');
+            titulo.focus({ preventScroll: true });
+        }
         return;
     }
-    const tarjeta = evento.target.closest('.related-card') ?? evento.target.closest('.btn-mas-detalles')?.closest('.property');
-    if (tarjeta) {
-        window.location.hash = 'propiedad=' + encodeURIComponent(tarjeta.dataset.id);
+    if (enlace?.hash.startsWith('#propiedad=')) {
+        const seccion = enlace.closest('main > section')?.id;
+        if (seccion === 'compra' || seccion === 'inicio') retornoFicha = { seccion, scroll: window.scrollY, enlace };
+        if ($('#dialogo-comparar').open) $('#dialogo-comparar').close();
+        return;
+    }
+    const relacionada = evento.target.closest('.related-card');
+    if (relacionada) {
+        window.location.hash = 'propiedad=' + encodeURIComponent(relacionada.dataset.id);
+        return;
+    }
+    if (evento.target.closest('#limpiar-comparar')) {
+        seleccion.clear();
+        sincronizarControles();
+        const primerBoton = $('main > section.active [data-comparar]');
+        primerBoton?.focus({ preventScroll: true });
+        return;
+    }
+    if (evento.target.closest('#abrir-comparar')) {
+        abrirComparacion();
+        return;
+    }
+    const comparar = evento.target.closest('[data-comparar]');
+    if (comparar) {
+        const id = comparar.dataset.comparar;
+        if (seleccion.has(id)) seleccion.delete(id);
+        else if (seleccion.size < 3) seleccion.add(id);
+        else {
+            $('#estado-comparar').textContent = 'Máximo 3 propiedades. Quita una para agregar otra.';
+            return;
+        }
+        sincronizarControles();
         return;
     }
     const favorito = evento.target.closest('[data-favorito]');
     const feedback = $('.detail-feedback');
     if (favorito) {
-        const llave = 'corretaje:favorito:' + favorito.dataset.favorito;
+        const id = favorito.dataset.favorito;
+        const llave = 'corretaje:favorito:' + id;
+        const activo = esFavorito(id);
         try {
-            if (localStorage.getItem(llave)) localStorage.removeItem(llave);
+            if (activo) localStorage.removeItem(llave);
             else localStorage.setItem(llave, '1');
-            actualizarFavorito(favorito);
         } catch {
-            feedback.textContent = 'Este navegador no puede guardar favoritos.';
+            if (activo) favoritosVolatiles.delete(id);
+            else favoritosVolatiles.add(id);
+            const estado = favorito.closest('#detalle-propiedad') ? feedback : $('#catalogo-feedback');
+            if (estado) estado.textContent = 'Los favoritos solo se guardarán hasta recargar la página.';
         }
+        if (soloFavoritos && favorito.closest('#cards-compra')) {
+            pintarCatalogo?.();
+            $('#solo-favoritos').focus({ preventScroll: true });
+        }
+        sincronizarControles();
         return;
     }
     if (evento.target.closest('[data-compartir]')) {
@@ -709,6 +735,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const tipo = $('[name="tipo"]', form);
     const estado = $('#estado-catalogo');
     const cards = $('#cards-compra');
+    const orden = $('#orden-catalogo');
+    const limpiar = $('#limpiar-filtros');
+    const favoritos = $('#solo-favoritos');
+    let resultados = null;
+    let origen;
     const params = new URLSearchParams(window.location.search);
     q.value = (params.get('q') ?? '').slice(0, 120);
     for (const control of [operacion, tipo]) {
@@ -716,11 +747,49 @@ document.addEventListener('DOMContentLoaded', () => {
         if (control.selectedIndex < 0) control.value = '';
     }
 
+    orden.value = params.get('orden') ?? '';
+    if (orden.selectedIndex < 0) orden.value = '';
+    soloFavoritos = params.get('favoritos') === '1';
+    favoritos.setAttribute('aria-pressed', String(soloFavoritos));
+
+    pintarCatalogo = () => {
+        if (!resultados) return;
+        const lista = soloFavoritos ? resultados.filter(p => esFavorito(p.id)) : [...resultados];
+        if (orden.value === 'area') lista.sort((a, b) => b.superficieUtil - a.superficieUtil);
+        if (orden.value.startsWith('precio')) {
+            const direccion = orden.value === 'precio-asc' ? 1 : -1;
+            lista.sort((a, b) => a.operacion.localeCompare(b.operacion, 'es') || direccion * (a.precio - b.precio));
+        }
+        renderPropiedades(lista);
+        if (!lista.length && soloFavoritos) {
+            cards.replaceChildren();
+            const aviso = document.createElement('p');
+            aviso.className = 'catalog-empty';
+            aviso.textContent = 'No hay favoritos que coincidan con esta búsqueda. Prueba quitando los filtros o guarda una propiedad con el corazón.';
+            cards.append(aviso);
+        }
+        const cantidad = lista.length === 1 ? '1 resultado' : lista.length + ' resultados';
+        const nota = orden.value.startsWith('precio') && new Set(lista.map(p => p.operacion)).size > 1 ? ' · Precio por operación' : '';
+        estado.textContent = cantidad + ' · ' + (origen === 'postgresql' ? 'PostgreSQL' : 'Catálogo de ejemplo') + nota;
+        sincronizarControles();
+    };
+
+    function actualizarUrl() {
+        const filtros = { q: q.value.trim(), operacion: operacion.value, tipo: tipo.value, orden: orden.value, favoritos: soloFavoritos ? '1' : '' };
+        const url = new URL(window.location.href);
+        for (const [clave, valor] of Object.entries(filtros)) {
+            if (valor) url.searchParams.set(clave, valor);
+            else url.searchParams.delete(clave);
+        }
+        history.replaceState(history.state, '', url);
+    }
+
     const inicial = buscarPropiedades();
     destacadosListos = inicial.then(({ propiedades }) => {
         for (const p of propiedades) catalogo.set(p.id, p);
         renderPropiedadesDestacadas(propiedades, initSlider);
         initLightbox($('#propiedades-destacadas'));
+        sincronizarControles();
     }).catch(() => {
         $('#propiedades-destacadas').textContent = 'El catálogo no está disponible en este momento.';
     });
@@ -732,25 +801,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const actual = new AbortController();
         consulta = actual;
         const filtros = { q: q.value.trim(), operacion: operacion.value, tipo: tipo.value };
-        if (!primeraCarga) {
-            const url = new URL(window.location.href);
-            for (const [clave, valor] of Object.entries(filtros)) {
-                if (valor) url.searchParams.set(clave, valor);
-                else url.searchParams.delete(clave);
-            }
-            history.replaceState(history.state, '', url);
-        }
+        if (!primeraCarga) actualizarUrl();
+        limpiar.hidden = !Object.values(filtros).some(Boolean);
+        resultados = null;
         estado.textContent = 'Buscando propiedades…';
         cards.replaceChildren();
         cards.setAttribute('aria-busy', 'true');
         try {
-            const { origen, propiedades } = primeraCarga && !Object.values(filtros).some(Boolean)
+            const respuesta = primeraCarga && !Object.values(filtros).some(Boolean)
                 ? await inicial : await buscarPropiedades(filtros, { signal: actual.signal });
             if (actual.signal.aborted) return;
-            for (const p of propiedades) catalogo.set(p.id, p);
-            renderPropiedades(propiedades);
-            const cantidad = propiedades.length === 1 ? '1 resultado' : `${propiedades.length} resultados`;
-            estado.textContent = `${cantidad} · ${origen === 'postgresql' ? 'PostgreSQL' : 'Catálogo de ejemplo'}`;
+            for (const p of respuesta.propiedades) catalogo.set(p.id, p);
+            resultados = respuesta.propiedades;
+            origen = respuesta.origen;
+            pintarCatalogo();
         } catch (error) {
             if (!actual.signal.aborted) {
                 estado.textContent = error.message || 'No pudimos cargar las propiedades.';
@@ -760,7 +824,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     form.addEventListener('submit', aplicarFiltros);
-    [q, operacion, tipo].forEach(control => control.addEventListener('change', aplicarFiltros));
+    $('#busqueda-inicio').addEventListener('submit', evento => {
+        evento.preventDefault();
+        form.reset();
+        q.value = $('#inicio-q').value;
+        soloFavoritos = false;
+        favoritos.setAttribute('aria-pressed', 'false');
+        abrirSeccion('compra');
+        aplicarFiltros();
+        $('#catalogo-titulo').setAttribute('tabindex', '-1');
+        $('#catalogo-titulo').focus({ preventScroll: true });
+    });
+    [operacion, tipo].forEach(control => control.addEventListener('change', aplicarFiltros));
+    limpiar.addEventListener('click', () => {
+        form.reset();
+        aplicarFiltros();
+        q.focus();
+    });
+    orden.addEventListener('change', () => {
+        actualizarUrl();
+        pintarCatalogo();
+    });
+    favoritos.addEventListener('click', () => {
+        soloFavoritos = !soloFavoritos;
+        favoritos.setAttribute('aria-pressed', String(soloFavoritos));
+        actualizarUrl();
+        pintarCatalogo();
+    });
     aplicarFiltros(null, true);
     mostrarRuta();
 });

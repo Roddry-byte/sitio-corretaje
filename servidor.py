@@ -18,7 +18,7 @@ from psycopg2.extras import RealDictCursor
 RAIZ = Path(__file__).resolve().parent
 SQL_BUSQUEDA = (RAIZ / "db/buscar.sql").read_text(encoding="utf-8")
 ESTATICOS = {
-    "/", "/index.html", "/styles.css", "/app.js", "/propiedades.js", "/catalogo.js",
+    "/", "/index.html", "/styles.css", "/experiencia.css", "/app.js", "/propiedades.js", "/catalogo.js",
     "/prefabricadas.js", "/utils.js", "/datos/propiedades-demo.json",
 }
 

@@ -4,10 +4,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Andes Brokers | Corretaje inmobiliario en Santiago</title>
+    <title>Andes Brokers | Propiedades y proyectos en Chile</title>
     <meta name="description" content="Demo de corretaje inmobiliario con catálogo de propiedades y modelos de casas prefabricadas." />
     <!-- CSS -->
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./experiencia.css" />
 
 </head>
 
@@ -19,16 +20,17 @@
     <header class="header" role="banner">
         <div class="container header__inner">
             <a class="logo" href="#inicio" aria-label="Andes Brokers, inicio">
-                <img src="./imagenes/v-escudo-color-gradiente.png" alt="Logo Andes Brokers" height="40" />
+                <img src="./imagenes/v-escudo-color-gradiente.png" alt="" height="40" />
+                <span>Andes Brokers<small>Catálogo inmobiliario</small></span>
             </a>
 
             <nav class="nav" aria-label="Principal">
                 <button class="nav__toggle" aria-expanded="false" aria-controls="nav-menu">Menú</button>
                 <ul class="nav__menu" id="nav-menu">
                     <li><a href="#inicio">Inicio</a></li>
-                    <li><a href="#quienes-somos">Quiénes Somos</a></li>
-                    <li><a href="#construccion">Construcción</a></li>
-                    <li><a href="#compra">Compra</a></li>
+                    <li><a href="#compra">Propiedades</a></li>
+                    <li><a href="#construccion">Prefabricadas</a></li>
+                    <li><a href="#quienes-somos">Sobre el sitio</a></li>
                     <li><a href="#contacto">Contacto</a></li>
                 </ul>
             </nav>
@@ -41,51 +43,33 @@
 
         <!-- ===== SECCIÓN INICIO ===== -->
         <section id="inicio" class="main-section">
-            <!-- Carousel -->
-            <div class="carousel">
-                <div class="carousel__track">
-                    <div class="carousel__slide"><img src="./imagenes/fondo1.jpeg" alt="Foto propiedad 1" fetchpriority="high" decoding="async"></div>
-                    <div class="carousel__slide"><img src="./imagenes/fondo3.jpg" alt="Foto propiedad 2"></div>
-                    <div class="carousel__slide"><img src="./imagenes/fondo4.jpg" alt="Foto propiedad 3"></div>
-                </div>
-                <!-- Indicadores -->
-                <div class="carousel__indicators">
-                    <button type="button" class="active" aria-label="Ir al slide 1" aria-current="true"></button>
-                    <button type="button" aria-label="Ir al slide 2"></button>
-                    <button type="button" aria-label="Ir al slide 3"></button>
-                </div>
-                <!-- Flechas -->
-                <button class="carousel__btn prev" type="button" aria-label="Anterior">&#10094;</button>
-                <button class="carousel__btn next" type="button" aria-label="Siguiente">&#10095;</button>
-            </div>
-
-            <!-- Beneficios -->
-            <div class="features" id="servicios" aria-labelledby="t-servicios">
-                <div class="container">
-                    <h2 id="t-servicios">Servicios de corretaje para vender y arrendar mejor</h2>
-                    <div class="features__grid">
-                        <article class="feature">
-                            <h3>Captación & Tasación</h3>
-                            <p>Analizamos valor de mercado con comparables reales y te proponemos una estrategia de
-                                salida clara.</p>
-                        </article>
-                        <article class="feature">
-                            <h3>Gestión Legal</h3>
-                            <p>Revisión de títulos, promesa, escritura y coordinación con notaría. Todo documentado.</p>
-                        </article>
-                        <article class="feature">
-                            <h3>Postventa</h3>
-                            <p>Acompañamiento hasta entrega y recepción conforme. Reportes de avance semanales.</p>
-                        </article>
+            <div class="home-hero container">
+                <div class="home-hero__copy">
+                    <p class="eyebrow">Compra y arriendo en Chile</p>
+                    <h1>Encuentra un lugar para tu próxima etapa.</h1>
+                    <p>Explora casas, departamentos y terrenos. Guarda los que te interesan y compáralos antes de decidir.</p>
+                    <form id="busqueda-inicio" class="home-search" role="search" aria-label="Búsqueda rápida">
+                        <label class="sr-only" for="inicio-q">Comuna o código de propiedad</label>
+                        <input id="inicio-q" type="search" maxlength="120" placeholder="Ej. Concepción o AB-0007" />
+                        <button class="btn btn--primary" type="submit">Buscar</button>
+                    </form>
+                    <div class="home-hero__actions">
+                        <a href="#compra" class="text-link">Ver catálogo <span aria-hidden="true">↗</span></a>
+                        <a href="#construccion" class="text-link">Ver prefabricadas <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
+                <figure class="home-hero__image">
+                    <img src="./imagenes/fondo4.jpg" alt="Casa de referencia del catálogo inmobiliario" fetchpriority="high" decoding="async" />
+                    <figcaption>Imagen referencial</figcaption>
+                </figure>
             </div>
 
             <!-- Propiedades destacadas en la sección INICIO -->
             <div class="listings" id="propiedades" aria-labelledby="t-propiedades">
                 <div class="container">
                     <div class="listings__head">
-                        <h2 id="t-propiedades">Propiedades destacadas</h2>
+                        <div><p class="eyebrow">Una primera mirada</p><h2 id="t-propiedades">Propiedades destacadas</h2></div>
+                        <a href="#compra" class="text-link">Ver todo el catálogo <span aria-hidden="true">→</span></a>
                     </div>
 
                     <!-- Contenedor dinámico para propiedades destacadas -->
@@ -93,10 +77,7 @@
                         <!-- Las propiedades se cargan dinámicamente aquí -->
                     </div>
 
-                    <!-- Botón para ver todas las propiedades -->
-                    <div style="text-align: center; margin-top: 2rem;">
-                        <a href="#compra" class="btn btn--primary btn-ver-todas">Ver todas las propiedades</a>
-                    </div>
+
                 </div>
             </div>
 
@@ -121,44 +102,12 @@
 
         <!-- ===== SECCIÓN QUIÉNES SOMOS ===== -->
         <section id="quienes-somos" class="main-section">
-            <div class="container">
-                <!-- Título principal -->
-                <div class="header-section">
-                    <h2>Quiénes Somos</h2>
-                    <p>Transformamos la experiencia inmobiliaria con conocimiento, confianza y profesionalismo.</p>
-                </div>
-
-                <!-- Bloques principales -->
-                <div class="info-grid">
-                    <!-- Sobre la empresa -->
-                    <div class="info-card">
-                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=600&q=80"
-                            alt="Casa de referencia" width="600" height="450">
-                        <h3>Nuestra Historia</h3>
-                        <p>Andes Brokers es la marca ficticia de esta demo. El sitio reúne la búsqueda de propiedades, sus fichas y una sección de construcción.</p>
-                    </div>
-
-                    <!-- Cursos y formación -->
-                    <div class="info-card">
-                        <img src="./imagenes/capacitacion-I.jpg" alt="Cursos de formación" width="600" height="450">
-                        <h3>Cursos y Capacitación</h3>
-                        <p>Ofrecemos formación en tasación de propiedades, negociación avanzada, marketing
-                            inmobiliario digital y gestión de portafolios de inversión.</p>
-                    </div>
-
-                    <!-- Logros -->
-                    <div class="info-card">
-                        <img src="./imagenes/file_20231208211319.jpg" alt="Logros y premios" width="600" height="450">
-                        <h3>Catálogo de ejemplo</h3>
-                        <p>Explora casos de ejemplo para comparar entre distintas propiedades y operaciones.</p>
-                    </div>
-                </div>
-
-                <!-- Llamado a la acción -->
-                <div class="cta-section">
-                    <p>Únete a nuestros cursos y potencia tu carrera en corretaje inmobiliario.</p>
-                    <a href="#contacto" class="btn-primary">Contáctanos</a>
-                </div>
+            <div class="container about-panel">
+                <p class="eyebrow">Proyecto de portafolio</p>
+                <h1>Sobre Andes Brokers</h1>
+                <p>Andes Brokers es una marca ficticia creada para mostrar el recorrido de un catálogo inmobiliario: buscar, comparar y consultar por una propiedad o una casa prefabricada.</p>
+                <p>Las propiedades, ubicaciones y precios son referenciales. Las consultas no se envían a ninguna persona.</p>
+                <a href="#compra" class="btn btn--primary">Explorar el catálogo</a>
             </div>
         </section>
 
@@ -172,45 +121,42 @@
         </section>
 
         <!-- ===== SECCIÓN COMPRA ===== -->
-        <section class="hero main-section" id="compra" aria-label="Catálogo inmobiliario">
-            <div class="container hero__content">
-                <h1>Corretaje inmobiliario confiable, <span class="txt-gradient">resultados medibles</span>.</h1>
-                <p>Vendemos y arrendamos tu propiedad con estrategia, marketing digital y gestión documental
-                    completa. Sin letra chica, sin estrés.</p>
-
-                <form class="search" role="search" aria-label="Buscador de propiedades" action="#" method="get">
-                    <label class="sr-only" for="q">Buscar</label>
-                    <input id="q" name="q" type="search" placeholder="Busca por comuna, tipo o código…" />
-                    <select name="operacion" aria-label="Tipo de operación">
-                        <option value="">Operación</option>
-                        <option>Venta</option>
-                        <option>Arriendo</option>
-                    </select>
-                    <select name="tipo" aria-label="Tipo de propiedad">
-                        <option value="">Tipo</option>
-                        <option>Departamento</option>
-                        <option>Casa</option>
-                        <option>Oficina</option>
-                        <option>Terreno</option>
-                    </select>
+        <section class="main-section catalog-view" id="compra" aria-labelledby="catalogo-titulo">
+            <div class="container">
+                <div class="catalog-heading">
+                    <p class="eyebrow">Compra y arriendo</p>
+                    <h1 id="catalogo-titulo">Explora propiedades</h1>
+                    <p>Busca por comuna, compara fichas y guarda tus favoritas en este navegador.</p>
+                </div>
+                <form class="search catalog-search" role="search" aria-label="Buscador de propiedades">
+                    <label for="q">Ubicación, tipo o código<input id="q" name="q" type="search" maxlength="120" placeholder="Ej. Concepción o AB-0007" /></label>
+                    <label for="operacion">Operación<select id="operacion" name="operacion">
+                        <option value="">Todas</option><option>Venta</option><option>Arriendo</option>
+                    </select></label>
+                    <label for="tipo">Tipo<select id="tipo" name="tipo">
+                        <option value="">Todos</option><option>Departamento</option><option>Casa</option><option>Oficina</option><option>Terreno</option>
+                    </select></label>
                     <button class="btn btn--primary" type="submit">Buscar</button>
                 </form>
-
-
-            </div>
-
-            <div class="container">
-                <div class="listings__head">
-                    <h2 id="t-propiedades-compra">Propiedades</h2>
-                    <p id="estado-catalogo" role="status"></p>
+                <div class="catalog-toolbar">
+                    <div><p id="estado-catalogo" role="status"></p><button class="quiet-button" id="limpiar-filtros" type="button" hidden>Limpiar filtros</button></div>
+                    <div class="catalog-toolbar__controls">
+                        <button class="btn btn--outline" id="solo-favoritos" type="button" aria-pressed="false">Favoritos <span id="contador-favoritos">0</span></button>
+                        <label class="catalog-sort">Ordenar
+                            <select id="orden-catalogo" aria-label="Ordenar propiedades">
+                                <option value="">Orden del catálogo</option><option value="area">Mayor superficie</option>
+                                <option value="precio-asc">Menor precio</option><option value="precio-desc">Mayor precio</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
-                <!-- Contenedor para todas las propiedades -->
-                <div class="cards" id="cards-compra" aria-live="polite"></div>
+                <p id="catalogo-feedback" class="catalog-feedback" role="status"></p>
+                <div class="cards" id="cards-compra"></div>
             </div>
         </section>
 
         <!-- ===== SECCIÓN CONTACTO ===== -->
-        <section class="contact" id="contacto" class="main-section" aria-labelledby="t-contacto">
+        <section class="contact main-section" id="contacto" aria-labelledby="t-contacto">
             <div class="container contact__grid">
                 <div class="contact__intro">
                     <h2 id="t-contacto">Conversemos tu propiedad</h2>
@@ -272,10 +218,24 @@
 
     </main>
 
+    <div class="compare-bar" id="barra-comparar" hidden>
+        <span id="estado-comparar" role="status"></span>
+        <button type="button" class="quiet-button" id="limpiar-comparar">Quitar selección</button>
+        <button type="button" class="btn btn--primary" id="abrir-comparar" disabled>Comparar</button>
+    </div>
+    <dialog class="compare-dialog" id="dialogo-comparar" aria-labelledby="titulo-comparar">
+        <div class="compare-heading"><h2 id="titulo-comparar">Comparar propiedades</h2>
+            <form method="dialog"><button class="btn btn--outline" type="submit">Cerrar</button></form>
+        </div>
+        <p>Los precios de arriendo son mensuales; los de venta son totales.</p>
+        <div class="compare-scroll" id="contenido-comparar" role="region" aria-label="Tabla de comparación" tabindex="0"></div>
+    </dialog>
+
     <!-- ========== FOOTER ========== -->
     <footer class="footer" role="contentinfo">
         <div class="container footer__bottom">
-            <p>Andes Brokers · Demo de portafolio</p>
+            <p><strong>Andes Brokers</strong> · Demo de portafolio</p>
+            <a href="#compra">Explorar propiedades</a>
         </div>
     </footer>
 

@@ -2,6 +2,13 @@
 
 Demo de corretaje inmobiliario. Puedes buscar propiedades, abrir sus fichas y comparar modelos de casas prefabricadas con sus plantas y especificaciones. El catálogo, los precios y las consultas son ficticios.
 
+## Navegar el catálogo
+
+- Busca desde el inicio o filtra por tipo y operación en **Propiedades**.
+- Ordena por superficie o por precio dentro de cada operación. La venta muestra el precio total y el arriendo, el mensual.
+- Guarda propiedades con el corazón y vuelve a ellas con **Favoritos**. Se guardan en el navegador, sin iniciar sesión.
+- Selecciona hasta tres fichas para abrir el comparador. Puedes cambiar de filtro sin perder la selección.
+
 ## Probar con PostgreSQL
 
 La interfaz está hecha con HTML, CSS y JavaScript. Python sirve la página y expone la API, y PostgreSQL aplica los filtros. Una propiedad puede tener varias fotos, guardadas en una tabla aparte y vinculadas por su código.

@@ -89,33 +89,19 @@ export function cardTemplate(propiedad) {
         </div>
 
         <div class="property__body">
-            <h3 class="property__title">${p.titulo}</h3>
-            <p class="property__meta">${p.tipo} · ${p.comuna} · Código ${p.id}</p>
-            <p><strong>$${CLP(p.precio)} CLP</strong> · ${p.dormitorios}D / ${p.banos}B · ${p.superficieUtil} m² útiles</p>
-            
-            <div class="property__specs">
-                <div class="spec-item">
-                    <span class="spec-value">${p.dormitorios}</span>
-                    <span class="spec-label">Dorm.</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-value">${p.banos}</span>
-                    <span class="spec-label">Baños</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-value">${p.superficieUtil}</span>
-                    <span class="spec-label">m² útil</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-value">${p.estacionamientos || 0}</span>
-                    <span class="spec-label">Est.</span>
-                </div>
-            </div>
-
+            <p class="property__meta">${p.comuna} · ${p.tipo}</p>
+            <h3 class="property__title"><a class="property-link" href="#propiedad=${encodeURIComponent(propiedad.id)}">${p.titulo}</a></h3>
+            <p class="property__price"><strong>$${CLP(p.precio)}</strong> <span>CLP${p.operacion === 'Arriendo' ? ' / mes' : ''}</span></p>
+            <ul class="property__facts" aria-label="Características principales">
+                <li>${Number(p.superficieUtil)} m² útiles</li>
+                ${p.tipo === 'Casa' || p.tipo === 'Departamento' ? `<li>${Number(p.dormitorios)} dorm.</li>` : ''}
+                ${Number(p.banos) ? `<li>${Number(p.banos)} baño${Number(p.banos) === 1 ? '' : 's'}</li>` : ''}
+            </ul>
             <div class="property__cta">
-                <button class="btn btn--outline btn-mas-detalles" type="button">Más detalles</button>
-                <a class="btn btn--primary" href="#contacto" data-propiedad="${p.id}" data-operacion="${p.operacion}">Simular visita</a>
+                <a class="btn btn--outline property-link" href="#propiedad=${encodeURIComponent(propiedad.id)}">Ver ficha <span class="sr-only">de ${p.titulo}</span></a>
+                <button class="btn btn--outline" type="button" data-comparar="${p.id}" aria-label="Comparar ${p.titulo}" aria-pressed="false">Comparar</button>
             </div>
+            <button class="card-save" type="button" data-favorito="${p.id}" data-etiqueta="${p.titulo}" aria-label="Guardar ${p.titulo} en favoritos" aria-pressed="false">♡</button>
         </div>
     </article>`;
 }
