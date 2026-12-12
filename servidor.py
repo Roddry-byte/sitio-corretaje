@@ -18,7 +18,7 @@ from psycopg2.extras import RealDictCursor
 RAIZ = Path(__file__).resolve().parent
 SQL_BUSQUEDA = (RAIZ / "db/buscar.sql").read_text(encoding="utf-8")
 ESTATICOS = {
-    "/", "/index.html", "/styles.css", "/experiencia.css", "/app.js", "/propiedades.js", "/catalogo.js",
+    "/", "/index.html", "/styles.css", "/experiencia.css", "/umbral.css", "/prefab-lamina.css", "/app.js", "/propiedades.js", "/catalogo.js",
     "/prefabricadas.js", "/utils.js", "/datos/propiedades-demo.json",
 }
 
@@ -115,7 +115,7 @@ class ServidorCorretaje(SimpleHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Demo local de Andes Brokers")
+    parser = argparse.ArgumentParser(description="Demo local de Umbral Propiedades")
     parser.add_argument("--inicializar", action="store_true", help="Crea las tablas y carga el catálogo de ejemplo")
     parser.add_argument("--puerto", type=int, default=8000)
     args = parser.parse_args()

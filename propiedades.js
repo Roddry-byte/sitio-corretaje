@@ -1,4 +1,4 @@
-import { CLP } from './utils.js';
+import { CLP, formatearUF, UF_REFERENCIA } from './utils.js';
 
 function textoSeguro(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, signo => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[signo]);
@@ -61,7 +61,7 @@ function relacionadaTemplate(propiedad) {
         <div class="related-card__content">
             <h4 class="related-card__title">${p.titulo}</h4>
             <p class="related-card__location">${p.comuna} • ${p.tipo}</p>
-            <p class="related-card__price">$${CLP(p.precio)} CLP</p>
+            <p class="related-card__price">${formatearUF(p.precio)}${p.operacion === 'Arriendo' ? ' / mes' : ''}</p>
             <p class="related-card__specs">${p.dormitorios}D • ${p.banos}B • ${p.superficieUtil}m²</p>
             <button class="related-card__btn">Ver detalles</button>
         </div>
@@ -91,12 +91,13 @@ export function cardTemplate(propiedad) {
         <div class="property__body">
             <p class="property__meta">${p.comuna} · ${p.tipo}</p>
             <h3 class="property__title"><a class="property-link" href="#propiedad=${encodeURIComponent(propiedad.id)}">${p.titulo}</a></h3>
-            <p class="property__price"><strong>$${CLP(p.precio)}</strong> <span>CLP${p.operacion === 'Arriendo' ? ' / mes' : ''}</span></p>
+            <p class="property__price"><strong>${formatearUF(p.precio)}</strong> <span>${p.operacion === 'Arriendo' ? '/ mes' : 'precio total'}</span></p>
             <ul class="property__facts" aria-label="Características principales">
-                <li>${Number(p.superficieUtil)} m² útiles</li>
+                <li>${Number(p.superficieUtil)} m² ${p.tipo === 'Terreno' ? 'de terreno' : 'útiles'}</li>
                 ${p.tipo === 'Casa' || p.tipo === 'Departamento' ? `<li>${Number(p.dormitorios)} dorm.</li>` : ''}
                 ${Number(p.banos) ? `<li>${Number(p.banos)} baño${Number(p.banos) === 1 ? '' : 's'}</li>` : ''}
             </ul>
+            <p class="property__excerpt">${p.descripcion}</p>
             <div class="property__cta">
                 <a class="btn btn--outline property-link" href="#propiedad=${encodeURIComponent(propiedad.id)}">Ver ficha <span class="sr-only">de ${p.titulo}</span></a>
                 <button class="btn btn--outline" type="button" data-comparar="${p.id}" aria-label="Comparar ${p.titulo}" aria-pressed="false">Comparar</button>
@@ -125,194 +126,78 @@ export function detalleTemplate(propiedad, catalogo) {
         </div>
     ` : "";
 
+    const venta = p.operacion === 'Venta';
+    const terreno = p.tipo === 'Terreno';
+    const residencial = p.tipo === 'Casa' || p.tipo === 'Departamento';
+    const detallesPublicables = p.detalles.filter(texto => texto !== 'Información y precio de ejemplo');
+    const gastos = detallesPublicables.find(texto => /^Gastos comunes/i.test(texto));
+
     return `
-    <div class="property-detail">
-        <!-- Header de la propiedad -->
-        <div class="detail-header">
-            <div class="detail-header__content">
-                <div class="detail-breadcrumb">
-                    <span>${p.tipo}</span> → <span>${p.comuna}</span> → <span class="current">${p.titulo}</span>
-                </div>
-                <h1 class="detail-title">${p.titulo}</h1>
-                <div class="detail-meta">
-                    <div class="meta-item">
-                        <span class="meta-label">Código</span>
-                        <span class="meta-value">${p.id}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Tipo</span>
-                        <span class="meta-value">${p.tipo}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Ubicación</span>
-                        <span class="meta-value">${p.comuna}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Operación</span>
-                        <span class="meta-value operational">${p.operacion}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="detail-header__price">
-                <div class="price-main">${CLP(p.precio)} CLP</div>
-                <div class="price-sub">${p.operacion === 'Arriendo' ? 'por mes' : 'precio total'}</div>
+    <article class="umbral-ficha">
+        <header class="ficha-encabezado">
+            <p class="eyebrow">${p.operacion} · ${p.tipo} · ${p.id}</p>
+            <div class="ficha-identidad">
+                <div><h1 class="detail-title">${p.titulo}</h1><p>${p.comuna} · Fotos y ubicación referenciales</p></div>
                 <div class="price-actions">
                     <button type="button" class="btn btn--outline" data-favorito="${p.id}" aria-pressed="false">Guardar favorito</button>
                     <button type="button" class="btn btn--outline" data-compartir>Copiar enlace</button>
                     <p class="detail-feedback" role="status"></p>
                 </div>
             </div>
-        </div>
-
-        <!-- Galería principal -->
-        <div class="detail-gallery" data-galeria role="region" aria-label="Fotos de la propiedad">
-            <div class="gallery-main">
-                <div class="detail-slider slider">
-                    <div class="slides">
-                        ${p.imagenes.map((src, i) => `<img src="${src}" alt="${p.titulo} · Foto ${i + 1}"${i ? ' loading="lazy"' : ''} />`).join("")}
+        </header>
+        <div class="ficha-grid">
+            <div class="ficha-principal">
+                <div class="detail-gallery" data-galeria role="region" aria-label="Fotos de la propiedad">
+                    <div class="gallery-main">
+                        <div class="detail-slider slider">
+                            <div class="slides">${p.imagenes.map((src, i) => `<img src="${src}" alt="${p.titulo} · Foto ${i + 1}"${i ? ' loading="lazy"' : ''} />`).join('')}</div>
+                            ${p.imagenes.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
+                            <button class="gallery-zoom" type="button" data-ampliar-foto>Ampliar foto</button>
+                            <div class="gallery-counter" role="status" aria-atomic="true"><span class="current">1</span> / <span class="total">${p.imagenes.length}</span></div>
+                        </div>
                     </div>
-                    ${p.imagenes.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
-                    <button class="gallery-zoom" type="button" data-ampliar-foto>Ampliar foto</button>
-                    <div class="gallery-counter" role="status" aria-atomic="true">
-                        <span class="current">1</span> / <span class="total">${p.imagenes.length}</span>
-                    </div>
+                    ${p.imagenes.length > 1 ? `<div class="gallery-thumbnails" role="group" aria-label="Elegir foto">
+                        ${p.imagenes.map((src, i) => `<button type="button" class="thumbnail" aria-label="Ver foto ${i + 1}" aria-pressed="${i === 0}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}
+                    </div>` : ''}
                 </div>
+                <dl class="ficha-resumen" aria-label="Datos clave">
+                    <div><dt>${terreno ? 'Superficie de terreno' : 'Superficie útil'}</dt><dd>${Number(p.superficieUtil)} m²</dd></div>
+                    ${residencial ? `<div><dt>Dormitorios</dt><dd>${Number(p.dormitorios)}</dd></div>` : ''}
+                    ${!terreno ? `<div><dt>Baños</dt><dd>${Number(p.banos)}</dd></div><div><dt>Estacionamientos</dt><dd>${Number(p.estacionamientos || 0)}</dd></div>` : ''}
+                    ${Number(p.terraza) ? `<div><dt>Terraza</dt><dd>${Number(p.terraza)} m²</dd></div>` : ''}
+                    ${Number(p.bodegas) ? `<div><dt>Bodegas</dt><dd>${Number(p.bodegas)}</dd></div>` : ''}
+                </dl>
+                <section class="ficha-bloque">
+                    <h2>Sobre la propiedad</h2>
+                    <p>${p.descripcion}</p>
+                    ${detallesPublicables.length ? `<ul class="ficha-lista">${detallesPublicables.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+                    <p class="fine-print">Fotos y antecedentes de ejemplo. En una operación real, verifica superficies, disponibilidad y documentación.</p>
+                </section>
+                <section class="ficha-bloque">
+                    <h2>Ubicación</h2><p>${p.comuna} · No corresponde a una dirección comercial verificada.</p>
+                    ${p.coords ? '<details class="mapa-opcional"><summary>Ver mapa referencial</summary><div id="detalle-mapa" class="detail-map"></div></details>' : ''}
+                </section>
             </div>
-            ${p.imagenes.length > 1 ? `<div class="gallery-thumbnails" role="group" aria-label="Elegir foto">
-                ${p.imagenes.map((src, index) => `
-                    <button type="button" class="thumbnail" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}">
-                        <img src="${src}" alt="" loading="lazy" />
-                    </button>
-                `).join("")}
-            </div>` : ''}
+            <aside class="quote-card" aria-labelledby="titulo-cotizar">
+                <p class="eyebrow">${venta ? 'Compra' : 'Arriendo'}</p>
+                <h2 id="titulo-cotizar">Cotiza esta propiedad en segundos</h2>
+                <p class="quote-price">${formatearUF(p.precio)}${venta ? '' : ' <small>/ mes</small>'}</p>
+                <p class="quote-clp">≈ $${CLP(p.precio)} CLP${venta ? ' en total' : ' al mes'}</p>
+                ${gastos ? `<p class="quote-gastos">${gastos} (referenciales)</p>` : ''}
+                ${venta ? `<div class="quote-estimate">
+                    <label for="cotizar-pie">Pie de ejemplo <span id="cotizar-porcentaje">20%</span></label>
+                    <input type="range" id="cotizar-pie" min="0" max="100" step="5" value="20" aria-describedby="cotizar-nota">
+                    <dl aria-live="polite"><div><dt>Pie estimado</dt><dd id="cotizar-pie-uf">${formatearUF(p.precio * .2)}</dd></div>
+                    <div><dt>Saldo estimado</dt><dd id="cotizar-saldo-uf">${formatearUF(p.precio * .8)}</dd></div></dl>
+                    <p class="fine-print" id="cotizar-nota">Escenario de ejemplo, sin intereses ni gastos. No es una oferta de crédito.</p>
+                </div>` : '<p class="fine-print">El valor mensual no incluye otros cargos salvo que se indiquen. Confirma condiciones, gastos y garantía con el propietario.</p>'}
+                <a href="#contacto" class="btn btn--primary" data-propiedad="${p.id}" data-operacion="${p.operacion}">Consultar por esta propiedad</a>
+                ${venta ? '<a class="text-link" href="#financiamiento">Ver crédito y subsidios →</a>' : ''}
+                <p class="fine-print">UF del <a href="${UF_REFERENCIA.fuente}">${UF_REFERENCIA.fecha}</a> · Consulta simulada; no se envían datos.</p>
+            </aside>
         </div>
-
-        <!-- Información principal -->
-        <div class="detail-content">
-            <div class="detail-main">
-                <!-- Especificaciones rápidas -->
-                <div class="quick-specs">
-                    <div class="spec-card">
-                        <div class="spec-icon">🏠</div>
-                        <div class="spec-info">
-                            <span class="spec-number">${p.superficieUtil}</span>
-                            <span class="spec-label">m² útiles</span>
-                        </div>
-                    </div>
-                    <div class="spec-card">
-                        <div class="spec-icon">🛏️</div>
-                        <div class="spec-info">
-                            <span class="spec-number">${p.dormitorios}</span>
-                            <span class="spec-label">Dormitorios</span>
-                        </div>
-                    </div>
-                    <div class="spec-card">
-                        <div class="spec-icon">🚿</div>
-                        <div class="spec-info">
-                            <span class="spec-number">${p.banos}</span>
-                            <span class="spec-label">Baños</span>
-                        </div>
-                    </div>
-                    <div class="spec-card">
-                        <div class="spec-icon">🚗</div>
-                        <div class="spec-info">
-                            <span class="spec-number">${p.estacionamientos || 0}</span>
-                            <span class="spec-label">Estacion.</span>
-                        </div>
-                    </div>
-                    ${p.terraza ? `
-                    <div class="spec-card">
-                        <div class="spec-icon">🌿</div>
-                        <div class="spec-info">
-                            <span class="spec-number">${p.terraza}</span>
-                            <span class="spec-label">m² terraza</span>
-                        </div>
-                    </div>
-                    ` : ''}
-                </div>
-
-                <!-- Descripción -->
-                <div class="detail-section">
-                    <h2 class="section-title">Descripción de la propiedad</h2>
-                    <div class="section-content">
-                        <p class="property-description">${p.descripcion}</p>
-                    </div>
-                </div>
-
-                <!-- Características -->
-                <div class="detail-section">
-                    <h2 class="section-title">Características destacadas</h2>
-                    <div class="section-content">
-                        <div class="features-grid">
-                            ${p.detalles.map(detalle => `
-                                <div class="feature-item">
-                                    <span class="feature-check">✓</span>
-                                    <span class="feature-text">${detalle}</span>
-                                </div>
-                            `).join("")}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Especificaciones completas -->
-                <div class="detail-section">
-                    <h2 class="section-title">Especificaciones técnicas</h2>
-                    <div class="section-content">
-                        <div class="specs-table">
-                            <div class="specs-row">
-                                <span class="spec-key">Superficie útil:</span>
-                                <span class="spec-val">${p.superficieUtil} m²</span>
-                            </div>
-                            <div class="specs-row">
-                                <span class="spec-key">Superficie terraza:</span>
-                                <span class="spec-val">${p.terraza || 0} m²</span>
-                            </div>
-                            <div class="specs-row">
-                                <span class="spec-key">Dormitorios:</span>
-                                <span class="spec-val">${p.dormitorios}</span>
-                            </div>
-                            <div class="specs-row">
-                                <span class="spec-key">Baños:</span>
-                                <span class="spec-val">${p.banos}</span>
-                            </div>
-                            <div class="specs-row">
-                                <span class="spec-key">Estacionamientos:</span>
-                                <span class="spec-val">${p.estacionamientos || 0}</span>
-                            </div>
-                            <div class="specs-row">
-                                <span class="spec-key">Bodegas:</span>
-                                <span class="spec-val">${p.bodegas || 0}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sidebar de contacto -->
-            <div class="detail-sidebar">
-                <div class="contact-card">
-                    <h3>¿Te interesa esta propiedad?</h3>
-                    <p>Completa una consulta de demostración con el código de esta propiedad.</p>
-                    
-                    <div class="contact-actions">
-                        <a href="#contacto" class="btn btn--primary" data-propiedad="${p.id}" data-operacion="${p.operacion}">Simular visita</a>
-                    </div>
-                </div>
-
-                <!-- Mapa -->
-                <div class="location-card">
-                    <h3>Ubicación</h3>
-                    <div id="detalle-mapa" class="detail-map"${p.coords ? '' : ' hidden'}></div>
-                    <div class="location-info">
-                        <p><strong>Comuna:</strong> ${p.comuna}</p>
-                        <p>Ubicación aproximada para la demo.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         ${relacionadasHtml}
-    </div>`;
+    </article>`;
 }
 
 /* ============================

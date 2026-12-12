@@ -4,11 +4,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Andes Brokers | Propiedades y proyectos en Chile</title>
+    <title>Umbral Propiedades | Propiedades y proyectos en Chile</title>
     <meta name="description" content="Demo de corretaje inmobiliario con catálogo de propiedades y modelos de casas prefabricadas." />
     <!-- CSS -->
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./experiencia.css" />
+    <link rel="stylesheet" href="./umbral.css" />
+    <link rel="stylesheet" href="./prefab-lamina.css" />
 
 </head>
 
@@ -19,12 +21,12 @@
     <!-- Header & navegación -->
     <header class="header" role="banner">
         <div class="container header__inner">
-            <a class="logo" href="#inicio" aria-label="Andes Brokers, inicio">
+            <a class="logo" href="#inicio" aria-label="Umbral Propiedades, inicio">
                 <svg class="logo__mark" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
                     <rect width="36" height="36" rx="7" fill="currentColor"/>
-                    <path d="M6 26 16 11l5 7 4-5 6 13H6Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M9 27V16l9-7 9 7v11M14 27V17h8v10" fill="none" stroke="#fffefa" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
                 </svg>
-                <span>Andes Brokers<small>Catálogo inmobiliario</small></span>
+                <span>Umbral Propiedades<small>Catálogo inmobiliario</small></span>
             </a>
 
             <nav class="nav" aria-label="Principal">
@@ -33,7 +35,8 @@
                     <li><a href="#inicio">Inicio</a></li>
                     <li><a href="#compra">Propiedades</a></li>
                     <li><a href="#construccion">Prefabricadas</a></li>
-                    <li><a href="#quienes-somos">Sobre el sitio</a></li>
+                    <li><a href="#quienes-somos">Equipo</a></li>
+                    <li><a href="#financiamiento">Financiamiento</a></li>
                     <li><a href="#contacto">Contacto</a></li>
                 </ul>
             </nav>
@@ -88,14 +91,12 @@
                     <h2 id="t-faq">Preguntas frecuentes</h2>
                     <details class="faq__item">
                         <summary>¿Cómo calculan el precio de venta?</summary>
-                        <p>Usamos comparables reales del último trimestre, tendencia por sector, estado de la
-                            propiedad y tasación profesional.</p>
+                        <p>En una venta real se revisan propiedades comparables, ubicación, estado del inmueble y, cuando corresponde, una tasación profesional. Los valores de este catálogo son ficticios.</p>
                     </details>
 
                     <details class="faq__item">
                         <summary>¿Qué documentos necesito para vender?</summary>
-                        <p>Títulos de dominio, certificado de hipotecas y gravámenes, certificado de avalúo
-                            fiscal, contribuciones y antecedentes del inmueble.</p>
+                        <p>Como punto de partida, reúne los antecedentes de dominio y gravámenes. Los documentos que correspondan se revisan según el inmueble y la operación.</p>
                     </details>
                 </div>
             </div>
@@ -104,11 +105,15 @@
         <!-- ===== SECCIÓN QUIÉNES SOMOS ===== -->
         <section id="quienes-somos" class="main-section">
             <div class="container about-panel">
-                <p class="eyebrow">Proyecto de portafolio</p>
-                <h1>Sobre Andes Brokers</h1>
-                <p>Andes Brokers es una marca ficticia creada para mostrar el recorrido de un catálogo inmobiliario: buscar, comparar y consultar por una propiedad o una casa prefabricada.</p>
-                <p>Las propiedades, ubicaciones y precios son referenciales. Las consultas no se envían a ninguna persona.</p>
-                <a href="#compra" class="btn btn--primary">Explorar el catálogo</a>
+                <p class="eyebrow">El equipo detrás de Umbral</p>
+                <h1>Un buen trato parte con información clara.</h1>
+                <p class="about-lead"><strong>Nuestra visión:</strong> que elegir una propiedad sea más fácil, con fichas comparables, costos entendibles y orientación sobre el siguiente paso.</p>
+                <div class="team-grid" aria-label="Áreas del equipo">
+                    <article><span aria-hidden="true">01</span><h2>Corretaje</h2><p>Organiza la búsqueda y coordina visitas según lo que necesitas.</p></article>
+                    <article><span aria-hidden="true">02</span><h2>Gestión documental</h2><p>Ayuda a identificar qué antecedentes conviene revisar antes de avanzar.</p></article>
+                    <article><span aria-hidden="true">03</span><h2>Proyectos y construcción</h2><p>Explica el alcance de cada modelo y separa lo incluido de los costos por cotizar.</p></article>
+                </div>
+                <p class="fine-print">Umbral Propiedades es una marca ficticia. Se muestran áreas de trabajo de ejemplo, no personas ni servicios contratables.</p>
             </div>
         </section>
 
@@ -118,6 +123,11 @@
                 <h1 id="titulo-prefabricadas">Casas prefabricadas</h1>
                 <p>Compara superficies, distribuciones y qué incluye cada modelo. Las fichas y los planos son referenciales.</p>
                 <div class="prefab-grid" id="modelos-prefabricados"></div>
+                <p class="fine-print catalog-uf">Precios de ejemplo · <a href="https://www.sii.cl/valores_y_fechas/uf/uf2026.htm">UF del 12/12/2026</a>.</p>
+                <aside class="prefab-help">
+                    <div><p class="eyebrow">Antes de cotizar</p><h2>El terreno también cuenta</h2><p>Revisa con la Dirección de Obras Municipales la factibilidad y los permisos aplicables. Si tienes terreno, pregunta al SERVIU por el DS1 para construir en sitio propio: comprar un kit por sí solo no garantiza acceso.</p></div>
+                    <a class="btn btn--outline" href="#financiamiento">Ver opciones y requisitos</a>
+                </aside>
             </div>
         </section>
 
@@ -149,10 +159,48 @@
                                 <option value="precio-asc">Menor precio</option><option value="precio-desc">Mayor precio</option>
                             </select>
                         </label>
+                        <div class="view-switch" role="group" aria-label="Vista del catálogo">
+                            <button type="button" data-vista="cuadricula" aria-label="Vista en cuadrícula" aria-pressed="true" title="Cuadrícula">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Cuadrícula</span>
+                            </button>
+                            <button type="button" data-vista="lista" aria-label="Vista en lista" aria-pressed="false" title="Lista">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4z"/></svg><span>Lista</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <p id="catalogo-feedback" class="catalog-feedback" role="status"></p>
                 <div class="cards" id="cards-compra"></div>
+                <p class="fine-print catalog-uf">Precios de ejemplo · Conversión con la <a href="https://www.sii.cl/valores_y_fechas/uf/uf2026.htm">UF del 12/12/2026</a>, no con la UF del día.</p>
+            </div>
+        </section>
+
+        <section id="financiamiento" class="main-section funding-view" aria-labelledby="t-financiamiento">
+            <div class="container">
+                <header class="catalog-heading">
+                    <p class="eyebrow">Guía para empezar</p>
+                    <h1 id="t-financiamiento">Financiamiento y subsidios</h1>
+                    <p>Qué consultar antes de comprar o construir una vivienda en Chile.</p>
+                </header>
+                <div class="funding-topics">
+                    <details open>
+                        <summary>Crédito hipotecario para comprar</summary>
+                        <p>Si vas a comprar, puedes consultar a tu banco por un crédito hipotecario. La aprobación y las condiciones dependen de la evaluación del banco y de la propiedad. Si comparas ofertas, revisa la CAE, el costo total y los gastos asociados.</p>
+                        <a href="https://www.cmfchile.cl/educa/621/w3-article-27376.html">Guía de crédito hipotecario de la CMF</a>
+                    </details>
+                    <details>
+                        <summary>DS19 y cuenta de ahorro para la vivienda</summary>
+                        <p>El DS19 no es una cuenta de ahorro: es un programa para comprar en proyectos seleccionados por el MINVU. La cuenta de ahorro permite acreditar el ahorro cuando el programa lo exige. Confirma con el proyecto o con SERVIU si hay cupos y cuáles son los requisitos.</p>
+                        <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-de-integracion-social-y-territorial-ds19/">Consultar condiciones del DS19 en MINVU</a>
+                    </details>
+                    <details>
+                        <summary>Prefabricadas, subsidio DS1 y permisos</summary>
+                        <p>Si tienes terreno, consulta con SERVIU si el proyecto completo puede postular al DS1 para construcción en sitio propio. Solicita orientación a la Dirección de Obras Municipales sobre el Certificado de Informaciones Previas, la factibilidad de servicios y los permisos que correspondan. El kit por sí solo no garantiza elegibilidad.</p>
+                        <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-habitacional-para-construir-una-vivienda-de-hasta-2200-uf-ds1/">Revisar el DS1 de construcción en MINVU</a>
+                        <a href="https://www.bcn.cl/leychile/navegar?idNorma=13560&idParte=8632223">Consultar el artículo 116 en Ley Chile</a>
+                    </details>
+                </div>
+                <p class="fine-print">Orientación general. No confirma que una propiedad de la demo califique ni reemplaza la revisión del banco, SERVIU o municipio.</p>
             </div>
         </section>
 
@@ -160,7 +208,7 @@
         <section class="contact main-section" id="contacto" aria-labelledby="t-contacto">
             <div class="container contact__grid">
                 <div class="contact__intro">
-                    <h2 id="t-contacto">Conversemos tu propiedad</h2>
+                    <h2 id="t-contacto">Hablemos de tu próxima propiedad</h2>
                     <p>Prueba el flujo de consulta, visita o cotización con datos ficticios.</p>
                 </div>
 
@@ -219,6 +267,18 @@
 
     </main>
 
+    <section class="meet-banner" aria-labelledby="t-conocenos">
+        <div class="container">
+            <p class="eyebrow">Cercanía y claridad</p>
+            <h2 id="t-conocenos">Conoce a quienes te acompañan.</h2>
+            <p id="conocenos-texto">Descubre cómo organizamos la búsqueda, las visitas y la revisión de antecedentes.</p>
+            <a class="btn btn--primary" id="conocenos-link" href="#quienes-somos">Conócenos <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+    <a class="contact-float" id="contacto-flotante" href="#contacto" aria-label="Contactar al equipo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.9 7.9 0 0 1-8 7.5 9 9 0 0 1-3.1-.6L4 20l1.5-4.1A7.1 7.1 0 0 1 4 11.5 7.9 7.9 0 0 1 12 4a7.9 7.9 0 0 1 8 7.5Z"/><path d="M8 11.5h8"/></svg><span>Contacto</span>
+    </a>
+
     <div class="compare-bar" id="barra-comparar" hidden>
         <span id="estado-comparar" role="status"></span>
         <button type="button" class="quiet-button" id="limpiar-comparar">Quitar selección</button>
@@ -228,14 +288,14 @@
         <div class="compare-heading"><h2 id="titulo-comparar">Comparar propiedades</h2>
             <form method="dialog"><button class="btn btn--outline" type="submit">Cerrar</button></form>
         </div>
-        <p>Los precios de arriendo son mensuales; los de venta son totales.</p>
+        <p>Los precios en UF de arriendo son mensuales; los de venta son totales.</p>
         <div class="compare-scroll" id="contenido-comparar" role="region" aria-label="Tabla de comparación" tabindex="0"></div>
     </dialog>
 
     <!-- ========== FOOTER ========== -->
     <footer class="footer" role="contentinfo">
         <div class="container footer__bottom">
-            <p><strong>Andes Brokers</strong> · Demo de portafolio</p>
+            <p><strong>Umbral Propiedades</strong> · Demo de portafolio</p>
             <a href="#compra">Explorar propiedades</a>
         </div>
     </footer>

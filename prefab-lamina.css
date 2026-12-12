@@ -1,0 +1,59 @@
+/* Selector and original furnished diagrams for the prefabricated models. */
+#modelos-prefabricados.prefab-grid {
+    --pf-ink: var(--clr-text, #262128);
+    --pf-accent: var(--clr-accent, #b83340);
+    --pf-line: var(--line, #ebdedb);
+    display: block;
+    margin: 1.45rem 0 0;
+    color: var(--pf-ink);
+}
+.pf-selector { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1rem; margin: 0 0 .95rem; }
+.pf-selector label { font-weight: 700; }
+.pf-selector select { min-height: 44px; max-width: 100%; min-width: min(100%, 14rem); padding: .55rem 2rem .55rem .7rem; border: 1px solid var(--pf-line); border-radius: 7px; background: #fff; color: var(--pf-ink); }
+.pf-lectura { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.pf-presentacion {
+    display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(280px, .82fr); gap: 0;
+    background: #fff; border: 1px solid var(--pf-line); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 12px 36px #4d282610;
+}
+.pf-lamina { display: grid; justify-items: center; align-content: center; align-self: stretch; margin: 0; padding: clamp(.8rem, 3vw, 2rem); background: #f7f2ea; }
+.pf-lamina__encabezado { display: flex; justify-content: space-between; gap: .5rem; width: 100%; padding-bottom: .6rem; margin-bottom: .5rem; border-bottom: 1px solid #e5dacf; color: #5e4441; font-weight: 750; font-size: .72rem; letter-spacing: .09em; }
+.pf-lamina figcaption { text-align: center; font-size: .78rem; color: #5e4843; }
+.pf-ampliar { margin-top: .7rem; }
+.pf-dibujo { display: block; width: min(100%, 530px); height: auto; margin-inline: auto; }
+.pf-suelo { fill: #e8d1b7; }
+.pf-suelo--estar { fill: #ead9c5; }
+.pf-suelo--pasillo { fill: #e7dcca; }
+.pf-suelo--cocina { fill: #e5e0d3; }
+.pf-suelo--bano { fill: #dce4dd; }
+.pf-muebles { stroke: #705b52; stroke-width: .85; }
+.pf-muro { stroke: #433631; stroke-width: 5; stroke-linecap: square; }
+.pf-ventana-borde { stroke: #35484b; stroke-width: 6.2; stroke-linecap: butt; }
+.pf-ventana-vidrio { stroke: #b9d8d6; stroke-width: 3; stroke-linecap: butt; }
+.pf-puerta { fill: none; stroke: #986f5c; stroke-width: 1.4; }
+.pf-rotulo { fill: #3c2f2c; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; }
+.pf-cota { stroke: #a0887d; stroke-width: 1.2; }
+.pf-cota-texto { fill: #674d45; font-size: 12px; font-family: system-ui, sans-serif; font-weight: 650; }
+.pf-ficha { display: grid; align-content: center; gap: 1rem; padding: clamp(1rem, 3vw, 2.2rem); min-width: 0; }
+.pf-ficha h2 { margin: .18rem 0 .4rem; color: var(--pf-ink); font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.pf-formato { color: var(--pf-accent); font-size: .81rem; letter-spacing: .09em; font-weight: 750; text-transform: uppercase; }
+.pf-ficha__datos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.pf-ficha__datos div { background: #fbefeb; border-radius: 6px; padding: .55rem .65rem; }
+.pf-ficha__datos dt, .pf-ficha__alcance dt { font-size: .78rem; font-weight: 700; color: #614845; }
+.pf-ficha__datos dd, .pf-ficha__alcance dd { margin: 0; color: var(--pf-ink); }
+.pf-ficha__datos dd { font-weight: 730; }
+.pf-ficha__alcance { display: grid; gap: .4rem; font-size: .9rem; }
+.pf-ficha__cotizar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1rem; border-top: 1px solid var(--pf-line); padding-top: .8rem; }
+.pf-ficha__cotizar strong, .pf-ficha__cotizar span { display: block; }
+.pf-ficha__cotizar span { font-size: .78rem; }
+.pf-ficha__cotizar strong { color: var(--pf-ink); font-size: 1.35rem; line-height: 1.15; }
+.pf-dialog { position: fixed; inset: 0; margin: auto; max-height: 90dvh; width: min(calc(100% - 1.3rem), 49rem); padding: clamp(.75rem, 2vw, 1.4rem); color: var(--pf-ink); background: #f7f2ea; border: 1px solid var(--pf-line); border-radius: 12px; }
+.pf-dialog::backdrop { background: #281722a0; }
+.pf-dialog header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.pf-dialog h2 { margin: 0; font-size: clamp(1.1rem,3vw,1.5rem); }
+.pf-dialog .pf-dibujo { width: min(100%, 690px, 85dvh); }
+@media (max-width: 730px) {
+    .pf-presentacion { grid-template-columns: minmax(0,1fr); }
+    .pf-lamina { padding-inline: .65rem; }
+    .pf-selector select { width: 100%; }
+}

@@ -16,3 +16,12 @@ export const CLP = (amount) =>
 
 export const validateEmail = (email) =>
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+// Base fija para convertir el catálogo de demostración sin modificar los valores originales.
+export const UF_REFERENCIA = Object.freeze({
+    valor: 41525.97,
+    fecha: '12/12/2026',
+    fuente: 'https://www.sii.cl/valores_y_fechas/uf/uf2026.htm'
+});
+const formatoUF = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatearUF = precioCLP => 'UF ' + formatoUF.format(Number(precioCLP) / UF_REFERENCIA.valor);

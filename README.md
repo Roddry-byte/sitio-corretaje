@@ -1,4 +1,4 @@
-# Andes Brokers
+# Umbral Propiedades
 
 Demo de corretaje inmobiliario. Puedes buscar propiedades, abrir sus fichas y comparar modelos de casas prefabricadas con sus plantas y especificaciones. El catálogo, los precios y las consultas son ficticios.
 
@@ -8,6 +8,8 @@ Demo de corretaje inmobiliario. Puedes buscar propiedades, abrir sus fichas y co
 - Ordena por superficie o por precio dentro de cada operación. La venta muestra el precio total y el arriendo, el mensual.
 - Guarda propiedades con el corazón y vuelve a ellas con **Favoritos**. Se guardan en el navegador, sin iniciar sesión.
 - Selecciona hasta tres fichas para abrir el comparador. Puedes cambiar de filtro sin perder la selección.
+- Alterna entre cuadrícula y lista. En cada ficha puedes consultar el precio y simular un pie sin ingresar datos personales.
+- Las referencias de crédito, subsidios y construcción enlazan a CMF, MINVU y Ley Chile. El precio base de la demo sigue en CLP y la interfaz lo convierte con la UF del 12/12/2026 para mantener los resultados reproducibles.
 
 ## Probar con PostgreSQL
 

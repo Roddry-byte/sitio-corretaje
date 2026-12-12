@@ -1,4 +1,4 @@
-import { $, CLP, validateEmail } from './utils.js';
+import { $, formatearUF, validateEmail } from './utils.js';
 import { cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
 import { buscarPropiedades } from './catalogo.js';
 import { renderPrefabricadas } from './prefabricadas.js';
@@ -132,6 +132,20 @@ const showSection = (sectionId) => {
     const target = document.getElementById(sectionId);
     if (!target) return null;
 
+    const float = $('#contacto-flotante');
+    if (sectionId !== 'detalle-propiedad') {
+        delete float.dataset.propiedad;
+        delete float.dataset.operacion;
+    }
+    const equipo = sectionId === 'quienes-somos';
+    $('#t-conocenos').textContent = equipo ? '¿En qué te podemos orientar?' : 'Conoce a quienes te acompañan.';
+    $('#conocenos-texto').textContent = equipo
+        ? 'Cuéntanos si estás buscando, vendiendo o evaluando un modelo prefabricado.'
+        : 'Descubre cómo organizamos la búsqueda, las visitas y la revisión de antecedentes.';
+    const llamada = $('#conocenos-link');
+    llamada.href = equipo ? '#contacto' : '#quienes-somos';
+    llamada.firstChild.textContent = equipo ? 'Hablemos ' : 'Conócenos ';
+
     document.querySelectorAll('main > section').forEach(sec => sec.classList.remove('active'));
     target.classList.add('active');
     document.querySelectorAll('.nav__menu a').forEach(link => {
@@ -170,9 +184,20 @@ function mostrarDetalle(propiedad, catalogo) {
 
     setTimeout(ensureRelatedCarouselInit, 100);
 
-    if (detalleSection) {
-        initializeDetailMap(propiedad, detalleSection);
-    }
+    const float = $('#contacto-flotante');
+    float.dataset.propiedad = propiedad.id;
+    float.dataset.operacion = propiedad.operacion;
+    const mapa = $('.mapa-opcional', detalle);
+    mapa?.addEventListener('toggle', () => {
+        if (mapa.open) initializeDetailMap(propiedad, detalleSection);
+    });
+    const pie = $('#cotizar-pie', detalle);
+    pie?.addEventListener('input', () => {
+        const porcentaje = Number(pie.value);
+        $('#cotizar-porcentaje', detalle).textContent = porcentaje + '%';
+        $('#cotizar-pie-uf', detalle).textContent = formatearUF(propiedad.precio * porcentaje / 100);
+        $('#cotizar-saldo-uf', detalle).textContent = formatearUF(propiedad.precio * (100 - porcentaje) / 100);
+    });
 
     scrollToTop();
 }
@@ -484,7 +509,7 @@ export function renderPropiedades(lista) {
     cardsCompra.setAttribute('aria-busy', 'false');
 }
 
-const seccionesPublicas = new Set(['inicio', 'quienes-somos', 'construccion', 'compra', 'contacto']);
+const seccionesPublicas = new Set(['inicio', 'quienes-somos', 'construccion', 'compra', 'financiamiento', 'contacto']);
 const catalogo = new Map();
 let destacadosListos;
 
@@ -557,8 +582,8 @@ function abrirComparacion() {
         ['Comuna', p => p.comuna],
         ['Operación', p => p.operacion],
         ['Tipo', p => p.tipo],
-        ['Precio', p => '$' + CLP(p.precio) + (p.operacion === 'Arriendo' ? ' CLP / mes' : ' CLP total')],
-        ['Superficie útil', p => p.superficieUtil + ' m²'],
+        ['Precio', p => formatearUF(p.precio) + (p.operacion === 'Arriendo' ? ' / mes' : ' total')],
+        ['Superficie', p => p.superficieUtil + (p.tipo === 'Terreno' ? ' m² de terreno' : ' m² útiles')],
         ['Dormitorios', p => p.dormitorios ? String(p.dormitorios) : 'No aplica'],
         ['Baños', p => String(p.banos || 0)],
         ['Estacionamientos', p => String(p.estacionamientos || 0)],
@@ -585,6 +610,9 @@ async function mostrarRuta() {
 
     const codigo = destino.slice('propiedad='.length);
     const panel = $('#detalle-contenido');
+    const float = $('#contacto-flotante');
+    delete float.dataset.propiedad;
+    delete float.dataset.operacion;
     showSection('detalle-propiedad');
     panel.textContent = 'Cargando ficha…';
     try {
@@ -633,10 +661,11 @@ document.addEventListener('click', async evento => {
     if (enlace && seccionesPublicas.has(enlace.hash.slice(1))) {
         evento.preventDefault();
         if (enlace.hash === '#contacto') prepararConsulta(enlace);
+        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad;
         abrirSeccion(enlace.hash.slice(1));
         const destino = document.getElementById(enlace.hash.slice(1));
         const titulo = destino.querySelector('h1, h2');
-        if (enlace.hash === '#contacto' && (enlace.dataset.modelo || enlace.dataset.propiedad)) {
+        if (enlace.hash === '#contacto' && desdeFicha) {
             $('#nombre').focus({ preventScroll: true });
         } else {
             titulo?.setAttribute('tabindex', '-1');
@@ -743,6 +772,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let resultados = null;
     let origen;
     const params = new URLSearchParams(window.location.search);
+    const vistas = [...document.querySelectorAll('[data-vista]')];
+    function mostrarVista(vista) {
+        const elegida = vista === 'lista' ? 'lista' : 'cuadricula';
+        cards.dataset.vistaCatalogo = elegida;
+        vistas.forEach(control => control.setAttribute('aria-pressed', String(control.dataset.vista === elegida)));
+    }
+    let inicialVista;
+    try { inicialVista = localStorage.getItem('corretaje:vista'); } catch { /* Usa cuadrícula. */ }
+    mostrarVista(inicialVista);
+    vistas.forEach(control => control.addEventListener('click', () => {
+        mostrarVista(control.dataset.vista);
+        try { localStorage.setItem('corretaje:vista', control.dataset.vista); } catch { /* Solo esta sesión. */ }
+    }));
     q.value = (params.get('q') ?? '').slice(0, 120);
     for (const control of [operacion, tipo]) {
         control.value = params.get(control.name) ?? '';
