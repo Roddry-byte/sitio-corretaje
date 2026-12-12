@@ -478,7 +478,7 @@ export function renderPropiedades(lista) {
     }
 
     cardsCompra.innerHTML = lista.map(cardTemplate).join("");
-    cardsCompra.querySelectorAll(".slider").forEach(initSlider);
+    cardsCompra.querySelectorAll(".slider").forEach(slider => initSlider(slider));
     initLightbox(cardsCompra);
     cardsCompra.setAttribute('data-results-count', String(lista.length));
     cardsCompra.setAttribute('aria-busy', 'false');
@@ -707,9 +707,11 @@ document.addEventListener('click', async evento => {
             const estado = favorito.closest('#detalle-propiedad') ? feedback : $('#catalogo-feedback');
             if (estado) estado.textContent = 'Los favoritos solo se guardarán hasta recargar la página.';
         }
-        if (soloFavoritos && favorito.closest('#cards-compra')) {
+        if (soloFavoritos) {
             pintarCatalogo?.();
-            $('#solo-favoritos').focus({ preventScroll: true });
+            if (favorito.closest('#cards-compra') || !favorito.isConnected) {
+                $('#solo-favoritos').focus({ preventScroll: true });
+            }
         }
         sincronizarControles();
         return;

@@ -336,5 +336,5 @@ export function renderPropiedadesDestacadas(catalogo, initSlider) {
     container.innerHTML = destacadas.map(cardTemplate).join("");
 
     // Inicializar sliders de las tarjetas
-    container.querySelectorAll(".slider").forEach(initSlider);
+    container.querySelectorAll(".slider").forEach(slider => initSlider(slider));
 }

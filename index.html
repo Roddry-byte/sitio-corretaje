@@ -20,7 +20,10 @@
     <header class="header" role="banner">
         <div class="container header__inner">
             <a class="logo" href="#inicio" aria-label="Andes Brokers, inicio">
-                <img src="./imagenes/v-escudo-color-gradiente.png" alt="" height="40" />
+                <svg class="logo__mark" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
+                    <rect width="36" height="36" rx="7" fill="currentColor"/>
+                    <path d="M6 26 16 11l5 7 4-5 6 13H6Z" fill="none" stroke="#fffefa" stroke-width="1.7" stroke-linejoin="round"/>
+                </svg>
                 <span>Andes Brokers<small>Catálogo inmobiliario</small></span>
             </a>
 
@@ -54,12 +57,12 @@
                         <button class="btn btn--primary" type="submit">Buscar</button>
                     </form>
                     <div class="home-hero__actions">
-                        <a href="#compra" class="text-link">Ver catálogo <span aria-hidden="true">↗</span></a>
+                        <a href="#compra" class="text-link">Ver catálogo <span aria-hidden="true">→</span></a>
                         <a href="#construccion" class="text-link">Ver prefabricadas <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
                 <figure class="home-hero__image">
-                    <img src="./imagenes/fondo4.jpg" alt="Casa de referencia del catálogo inmobiliario" fetchpriority="high" decoding="async" />
+                    <img src="./imagenes/casa33.jpg" alt="Casa de referencia del catálogo inmobiliario" fetchpriority="high" decoding="async" />
                     <figcaption>Imagen referencial</figcaption>
                 </figure>
             </div>
@@ -76,8 +79,6 @@
                     <div class="cards" id="propiedades-destacadas">
                         <!-- Las propiedades se cargan dinámicamente aquí -->
                     </div>
-
-
                 </div>
             </div>
 

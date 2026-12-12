@@ -24,7 +24,7 @@ button, select, input { font: inherit; }
 .header { box-shadow: none; border-bottom: 1px solid var(--line); background: var(--paper); }
 .header__inner { padding: .85rem 0; gap: 1rem; min-height: 68px; }
 .logo { display: inline-flex; align-items: center; gap: .65rem; flex-shrink: 0; color: var(--clr-primary); }
-.logo img { width: 35px; height: 38px; object-fit: contain; }
+.logo__mark { flex: none; }
 .logo span { font: bold 1.12rem/1.1 var(--serif); }
 .logo small { display: block; margin-top: .22rem; font: 600 .62rem/1.2 'Segoe UI', sans-serif; text-transform: uppercase; letter-spacing: .09em; }
 .nav__menu { gap: .3rem; }
