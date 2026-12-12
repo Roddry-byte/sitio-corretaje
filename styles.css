@@ -174,12 +174,12 @@ HEADER & NAVIGATION
 /* =========================
 CONTROL DE SECCIONES DE PÁGINA
 ========================= */
-main section {
+main > section {
     display: none;
     padding-top: 20px;
 }
 
-main section.active {
+main > section.active {
     display: block;
 }
 
@@ -1115,6 +1115,18 @@ VISTA DETALLE INDIVIDUAL
     font-size: 0.85rem;
 }
 
+.gallery-zoom {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #fff;
+    border-radius: 4px;
+    background: #182733;
+    color: #fff;
+    cursor: pointer;
+}
+
 .gallery-thumbnails {
     display: flex;
     gap: 0.75rem;
@@ -1130,11 +1142,18 @@ VISTA DETALLE INDIVIDUAL
     overflow: hidden;
     cursor: pointer;
     border: 2px solid transparent;
+    padding: 0;
+    background: transparent;
     transition: border-color 0.3s ease;
 }
 
-.thumbnail.active {
+.thumbnail[aria-pressed='true'] {
     border-color: var(--clr-accent);
+}
+
+.thumbnail:focus-visible, .gallery-zoom:focus-visible, .lb-btn:focus-visible {
+    outline: 2px solid #0e759a;
+    outline-offset: 2px;
 }
 
 .thumbnail img {
@@ -1932,50 +1951,54 @@ BOTÓN FLOTANTE WHATSAPP
 LIGHTBOX
 ========================= */
 .lightbox {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.9);
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-.lightbox img {
-    max-width: 90%;
-    max-height: 90%;
+    width: min(960px, calc(100% - 24px));
+    padding: 0;
+    border: 1px solid #50616d;
     border-radius: 8px;
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+    background: #182733;
+    color: #fff;
 }
 
-.lightbox.show {
+.lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.78);
+}
+
+.lb-content { padding: 12px; }
+.lb-header {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.lb-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+}
+
+.lb-stage img {
+    grid-column: 2;
+    width: 100%;
+    max-height: 74vh;
+    object-fit: contain;
 }
 
 .lightbox .lb-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(0, 0, 0, 0.5);
+    min-height: 40px;
+    padding: 4px 9px;
+    border: 1px solid #b4c2cc;
+    border-radius: 4px;
+    background: #233742;
     color: #fff;
-    border: none;
-    font-size: 28px;
-    padding: 8px 12px;
     cursor: pointer;
-    border-radius: 50%;
-    z-index: 10000;
 }
-
-.lightbox .lb-prev {
-    left: 20px;
-}
-
-.lightbox .lb-next {
-    right: 20px;
-}
+.lightbox .lb-btn[hidden] { display: none; }
+.lightbox .lb-prev, .lightbox .lb-next { font-size: 1.35rem; }
+.lightbox .lb-prev { grid-column: 1; }
+.lightbox .lb-next { grid-column: 3; }
+.lightbox .lb-btn:focus-visible { outline-color: #fff; }
 
 /* =========================
 ANIMACIONES PARA PROPIEDADES RELACIONADAS
@@ -2333,3 +2356,64 @@ REDUCIR MOVIMIENTO PARA ACCESIBILIDAD
         transition-duration: 0.01ms !important;
     }
 }
+
+.demo-banner {
+    margin: 0;
+    padding: 7px 16px;
+    background: #e9f0f2;
+    color: #203747;
+    text-align: center;
+    font-size: .9rem;
+}
+
+.prefab-catalog { padding-block: 2.5rem 4rem; }
+.prefab-catalog > p { max-width: 62ch; }
+.prefab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+.prefab-card {
+    padding: 1.1rem;
+    border: 1px solid #c8d5df;
+    border-radius: 8px;
+    background: #fff;
+    color: #1d3549;
+}
+.prefab-identity { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem .7rem; }
+.prefab-identity h2 { margin: 0; }
+.prefab-identity span, .prefab-note { color: #40586c; font-size: .86rem; }
+.prefab-specs { font-weight: 600; }
+.prefab-card details { border-block: 1px solid #dce5eb; margin-block: 1rem; }
+.prefab-card summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.prefab-details { padding-bottom: .6rem; }
+.prefab-figure { margin: 0; }
+.prefab-figure figcaption { margin-top: .5rem; font-size: .8rem; }
+.prefab-plan {
+    display: grid;
+    grid-template-columns: repeat(var(--ancho), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--fondo), minmax(0, 1fr));
+    gap: 2px;
+    aspect-ratio: var(--ancho) / var(--fondo);
+    padding: 3px;
+    border: 2px solid #203747;
+    background: #203747;
+}
+.prefab-room {
+    display: grid;
+    place-items: center;
+    padding: 1px;
+    text-align: center;
+    background: #e9f0f2;
+    color: #182f43;
+    font-size: clamp(.67rem, 1.6vw, .82rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+.prefab-details dt { margin-top: .55rem; font-weight: 650; }
+.prefab-details dd { margin-left: 0; }
+.detail-feedback { margin: 0; font-size: .85rem; }
+.detail-map[hidden] { display: none; }
+.btn[data-favorito][aria-pressed='true'] { background: #d7ebea; color: #194542; }
