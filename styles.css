@@ -174,12 +174,12 @@ HEADER & NAVIGATION
 /* =========================
 CONTROL DE SECCIONES DE PÁGINA
 ========================= */
-main section {
+main > section {
     display: none;
     padding-top: 20px;
 }
 
-main section.active {
+main > section.active {
     display: block;
 }
 
@@ -2333,3 +2333,64 @@ REDUCIR MOVIMIENTO PARA ACCESIBILIDAD
         transition-duration: 0.01ms !important;
     }
 }
+
+.demo-banner {
+    margin: 0;
+    padding: 7px 16px;
+    background: #e9f0f2;
+    color: #203747;
+    text-align: center;
+    font-size: .9rem;
+}
+
+.prefab-catalog { padding-block: 2.5rem 4rem; }
+.prefab-catalog > p { max-width: 62ch; }
+.prefab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+.prefab-card {
+    padding: 1.1rem;
+    border: 1px solid #c8d5df;
+    border-radius: 8px;
+    background: #fff;
+    color: #1d3549;
+}
+.prefab-identity { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem .7rem; }
+.prefab-identity h2 { margin: 0; }
+.prefab-identity span, .prefab-note { color: #40586c; font-size: .86rem; }
+.prefab-specs { font-weight: 600; }
+.prefab-card details { border-block: 1px solid #dce5eb; margin-block: 1rem; }
+.prefab-card summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.prefab-details { padding-bottom: .6rem; }
+.prefab-figure { margin: 0; }
+.prefab-figure figcaption { margin-top: .5rem; font-size: .8rem; }
+.prefab-plan {
+    display: grid;
+    grid-template-columns: repeat(var(--ancho), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--fondo), minmax(0, 1fr));
+    gap: 2px;
+    aspect-ratio: var(--ancho) / var(--fondo);
+    padding: 3px;
+    border: 2px solid #203747;
+    background: #203747;
+}
+.prefab-room {
+    display: grid;
+    place-items: center;
+    padding: 1px;
+    text-align: center;
+    background: #e9f0f2;
+    color: #182f43;
+    font-size: clamp(.67rem, 1.6vw, .82rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+.prefab-details dt { margin-top: .55rem; font-weight: 650; }
+.prefab-details dd { margin-left: 0; }
+.detail-feedback { margin: 0; font-size: .85rem; }
+.detail-map[hidden] { display: none; }
+.btn[data-favorito][aria-pressed='true'] { background: #d7ebea; color: #194542; }

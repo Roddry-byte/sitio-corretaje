@@ -1,121 +1,20 @@
-import { renderPropiedades, initSlider, initRelatedCarousel } from './app.js';
-import { $, norm, CLP } from './utils.js';
+import { CLP } from './utils.js';
 
-/* ============================
-DATOS DE PROPIEDADES
-   ============================ */
-export const PROPIEDADES = [
-    {
-        id: "AB-0001",
-        operacion: "Venta",
-        tipo: "Departamento",
-        titulo: "Depto 2D/2B — Providencia",
-        comuna: "Providencia",
-        precio: 165000000,
-        superficieUtil: 65,
-        terraza: 8,
-        dormitorios: 2,
-        banos: 2,
-        estacionamientos: 1,
-        bodegas: 1,
-        imagenes: ["./imagenes/casa1.jpeg", "./imagenes/casa22.jpg", "./imagenes/casa33.jpg"],
-        descripcion:
-            "Depto luminoso a pasos de Metro Los Leones. Living-comedor con salida a terraza, cocina equipada, dormitorio en suite + baño completo. Edificio moderno con conserjería 24/7.",
-        detalles: ["Gastos comunes: $120.000", "Año: 2018", "Disponibilidad inmediata"],
-        coords: [-33.4258, -70.6162]
-    },
-    {
-        id: "AB-0002",
-        operacion: "Venta",
-        tipo: "Casa",
-        titulo: "Casa 3D/3B — Ñuñoa con patio",
-        comuna: "Ñuñoa",
-        precio: 320000000,
-        superficieUtil: 120,
-        terraza: 18,
-        dormitorios: 3,
-        banos: 3,
-        estacionamientos: 2,
-        bodegas: 1,
-        imagenes: ["./imagenes/casa22.jpg", "./imagenes/casa33.jpg", "./imagenes/casa1.jpeg"],
-        descripcion:
-            "Casa familiar remodelada, cocina integrada, quincho y patio orientado al norte. Cercana a colegios y áreas verdes.",
-        detalles: ["Contribuciones al día", "Recepción final regularizada", "Orientación nor-oriente"],
-        coords: [-33.4569, -70.5955]
-    },
-    {
-        id: "AB-0003",
-        operacion: "Arriendo",
-        tipo: "Oficina",
-        titulo: "Oficina 1 privado — Las Condes",
-        comuna: "Las Condes",
-        precio: 950000, // CLP/mes
-        superficieUtil: 42,
-        terraza: 0,
-        dormitorios: 1,
-        banos: 1,
-        estacionamientos: 1,
-        bodegas: 0,
-        destacada: true,
-        imagenes: ["./imagenes/casa33.jpg", "./imagenes/casa1.jpeg", "./imagenes/casa22.jpg"],
-        descripcion:
-            "Oficina equipada en eje Apoquindo, recepción, 1 privado + open space, kitchenette. Edificio con accesos controlados.",
-        detalles: ["Gastos comunes aprox. $110.000", "Climatización", "Disponibilidad: inmediata"],
-        coords: [-33.4166, -70.5920]
-    },
-    {
-        id: "AB-0004",
-        operacion: "Venta",
-        tipo: "Departamento",
-        titulo: "Depto 1D/1B — Providencia Centro",
-        comuna: "Providencia",
-        precio: 125000000,
-        superficieUtil: 45,
-        terraza: 5,
-        dormitorios: 1,
-        banos: 1,
-        estacionamientos: 1,
-        bodegas: 0,
-        destacada: true,
-        imagenes: ["./imagenes/casa1.jpeg", "./imagenes/casa33.jpg", "./imagenes/casa22.jpg"],
-        descripcion: "Departamento moderno, ideal para profesionales jóvenes.",
-        detalles: ["Gastos comunes: $95.000", "Año: 2020", "Metro Los Leones a 3 cuadras"],
-        coords: [-33.4280, -70.6180]
-    },
-    {
-        id: "AB-0005",
-        operacion: "Venta",
-        tipo: "Departamento",
-        titulo: "Depto 3D/2B — Providencia Alto",
-        comuna: "Providencia",
-        precio: 195000000,
-        superficieUtil: 85,
-        terraza: 12,
-        dormitorios: 3,
-        banos: 2,
-        estacionamientos: 1,
-        bodegas: 1,
-        destacada: true,
-        imagenes: ["./imagenes/casa22.jpg", "./imagenes/casa1.jpeg", "./imagenes/casa33.jpg"],
-        descripcion: "Amplio departamento familiar con vista panorámica.",
-        detalles: ["Gastos comunes: $140.000", "Año: 2016", "Terraza con parrilla"],
-        coords: [-33.4240, -70.6140]
-    }
-];
+function textoSeguro(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, signo => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[signo]);
+}
 
-/* ============================
-FUNCIONES AUXILIARES
-   ============================ */
+function propiedadParaHtml(propiedad) {
+    const p = { ...propiedad };
+    for (const campo of ['id', 'titulo', 'operacion', 'tipo', 'comuna', 'descripcion']) p[campo] = textoSeguro(p[campo]);
+    p.detalles = (p.detalles ?? []).map(textoSeguro);
+    p.imagenes = (p.imagenes ?? []).filter(ruta => /^\.\/imagenes\/[\p{L}\d _.-]+\.(?:jpe?g|png|webp)$/iu.test(ruta)).map(textoSeguro);
+    if (!p.imagenes.length) p.imagenes = ['./imagenes/fondo1.jpeg'];
+    return p;
+}
 
-/* ============================
-LÓGICA DE PROPIEDADES RELACIONADAS
-   ============================ */
-
-/**
- * Calcula propiedades relacionadas basadas en criterios de similitud
- */
-function getPropiedadesRelacionadas(propiedadActual, limite = 6) {
-    return PROPIEDADES
+function getPropiedadesRelacionadas(propiedadActual, catalogo, limite = 6) {
+    return catalogo
         .filter(p => p.id !== propiedadActual.id) // Excluir la propiedad actual
         .filter(p => {
             // Priorizar misma comuna
@@ -143,9 +42,6 @@ function getPropiedadesRelacionadas(propiedadActual, limite = 6) {
 /**
  * Obtiene las propiedades destacadas
  */
-function getPropiedadesDestacadas(limite = 3) {
-    return PROPIEDADES.filter(p => p.destacada === true).slice(0, limite);
-}
 
 /* ============================
 PLANTILLAS HTML
@@ -154,7 +50,8 @@ PLANTILLAS HTML
 /**
  * Plantilla para tarjetas de propiedades relacionadas
  */
-function relacionadaTemplate(p) {
+function relacionadaTemplate(propiedad) {
+    const p = propiedadParaHtml(propiedad);
     return `
     <div class="related-card" data-id="${p.id}">
         <div class="related-card__image">
@@ -174,7 +71,8 @@ function relacionadaTemplate(p) {
 /**
  * Plantilla principal para tarjetas de propiedades en el listado
  */
-export function cardTemplate(p) {
+export function cardTemplate(propiedad) {
+    const p = propiedadParaHtml(propiedad);
     const imgs = p.imagenes
         .map((src) => `<img src="${src}" alt="${p.titulo}" loading="lazy" />`)
         .join("");
@@ -217,7 +115,7 @@ export function cardTemplate(p) {
 
             <div class="property__cta">
                 <button class="btn btn--outline btn-mas-detalles" type="button">Más detalles</button>
-                <a class="btn btn--primary" href="#contacto">Agendar visita</a>
+                <a class="btn btn--primary" href="#contacto" data-propiedad="${p.id}" data-operacion="${p.operacion}">Simular visita</a>
             </div>
         </div>
     </article>`;
@@ -226,8 +124,9 @@ export function cardTemplate(p) {
 /**
  * Plantilla para vista detallada individual de propiedad
  */
-export function detalleTemplate(p) {
-    const relacionadas = getPropiedadesRelacionadas(p);
+export function detalleTemplate(propiedad, catalogo) {
+    const p = propiedadParaHtml(propiedad);
+    const relacionadas = getPropiedadesRelacionadas(propiedad, catalogo);
     const relacionadasHtml = relacionadas.length > 0 ? `
         <div class="related-properties">
             <h3>Propiedades que también te pueden interesar</h3>
@@ -273,8 +172,9 @@ export function detalleTemplate(p) {
                 <div class="price-main">${CLP(p.precio)} CLP</div>
                 <div class="price-sub">${p.operacion === 'Arriendo' ? 'por mes' : 'precio total'}</div>
                 <div class="price-actions">
-                    <button class="btn-favorite" title="Agregar a favoritos">♡</button>
-                    <button class="btn-share" title="Compartir propiedad">🔤</button>
+                    <button type="button" class="btn btn--outline" data-favorito="${p.id}" aria-pressed="false">Guardar favorito</button>
+                    <button type="button" class="btn btn--outline" data-compartir>Copiar enlace</button>
+                    <p class="detail-feedback" role="status"></p>
                 </div>
             </div>
         </div>
@@ -407,25 +307,20 @@ export function detalleTemplate(p) {
             <div class="detail-sidebar">
                 <div class="contact-card">
                     <h3>¿Te interesa esta propiedad?</h3>
-                    <p>Contacta con uno de nuestros asesores especializados</p>
+                    <p>Completa una consulta de demostración con el código de esta propiedad.</p>
                     
                     <div class="contact-actions">
-                        <a href="#contacto" class="btn btn-primary">
-                            📞 Contactar asesor
-                        </a>
-                        <button class="btn btn-secondary" onclick="window.open('https://wa.me/56942356717', '_blank')">
-                            💬 WhatsApp
-                        </button>
+                        <a href="#contacto" class="btn btn--primary" data-propiedad="${p.id}" data-operacion="${p.operacion}">Simular visita</a>
                     </div>
                 </div>
 
                 <!-- Mapa -->
                 <div class="location-card">
                     <h3>Ubicación</h3>
-                    <div id="detalle-mapa" class="detail-map"></div>
+                    <div id="detalle-mapa" class="detail-map"${p.coords ? '' : ' hidden'}></div>
                     <div class="location-info">
                         <p><strong>Comuna:</strong> ${p.comuna}</p>
-                        <p><strong>Dirección:</strong> Disponible al contactar</p>
+                        <p>Ubicación aproximada para la demo.</p>
                     </div>
                 </div>
             </div>
@@ -442,11 +337,11 @@ RENDERIZADO DE PROPIEDADES
 /**
  * Renderizar propiedades destacadas en la sección de inicio
  */
-export function renderPropiedadesDestacadas() {
+export function renderPropiedadesDestacadas(catalogo, initSlider) {
     const container = document.getElementById("propiedades-destacadas");
     if (!container) return;
 
-    const destacadas = getPropiedadesDestacadas(3); // Mostrar 3 propiedades
+    const destacadas = catalogo.filter(propiedad => propiedad.destacada).slice(0, 3);
 
     if (!destacadas.length) {
         container.innerHTML = `<p style="text-align:center;color:#6b7280">No hay propiedades destacadas disponibles.</p>`;
@@ -458,41 +353,3 @@ export function renderPropiedadesDestacadas() {
     // Inicializar sliders de las tarjetas
     container.querySelectorAll(".slider").forEach(initSlider);
 }
-
-// Filtros del buscador
-document.addEventListener("DOMContentLoaded", () => {
-    const form = document.querySelector("#compra form.search");
-    const q = $("#q", form);
-    const operacion = $("select[name='operacion']", form);
-    const tipo = $("select[name='tipo']", form);
-
-    if (!form) return;
-
-    const aplicarFiltros = (e) => {
-        e?.preventDefault();
-        const qv = norm(q?.value || "");
-        const ov = operacion?.value || "";
-        const tv = tipo?.value || "";
-
-        const resultados = PROPIEDADES.filter((p) => {
-            const matchQ =
-                !qv ||
-                norm(`${p.titulo} ${p.comuna} ${p.tipo} ${p.id}`).includes(qv);
-            const matchOp = !ov || p.operacion === ov;
-            const matchTipo = !tv || p.tipo === tv;
-            return matchQ && matchOp && matchTipo;
-        });
-
-        renderPropiedades(resultados);
-    };
-
-    form.addEventListener("submit", aplicarFiltros);
-    [q, operacion, tipo].forEach((el) => el?.addEventListener("change", aplicarFiltros));
-
-    // Render inicial
-    renderPropiedades(PROPIEDADES);
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-    initRelatedCarousel();
-});

@@ -5,33 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Andes Brokers | Corretaje inmobiliario en Santiago</title>
-    <meta name="description"
-        content="Corretaje inmobiliario profesional en Santiago. Publica tu propiedad, encuentra tu hogar o invierte con asesoría experta. Atención personalizada y procesos transparentes." />
-    <link rel="canonical" href="https://www.ejemplo-andesbrokers.cl/" />
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Andes Brokers | Corretaje inmobiliario en Santiago" />
-    <meta property="og:description"
-        content="Compra, vende o arrienda con un equipo experto. Asesoría integral y resultados medibles." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.ejemplo-andesbrokers.cl/" />
-    <meta property="og:image" content="https://www.ejemplo-andesbrokers.cl/og-image.jpg" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@andesbrokers" />
-
-    <!-- Favicons -->
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-
+    <meta name="description" content="Demo de corretaje inmobiliario con catálogo de propiedades y modelos de casas prefabricadas." />
     <!-- CSS -->
     <link rel="stylesheet" href="./styles.css" />
 
-    <!-- Preconnects -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
@@ -41,7 +18,7 @@
     <!-- Header & navegación -->
     <header class="header" role="banner">
         <div class="container header__inner">
-            <a class="logo" href="/" aria-label="Andes Brokers, inicio">
+            <a class="logo" href="#inicio" aria-label="Andes Brokers, inicio">
                 <img src="./imagenes/v-escudo-color-gradiente.png" alt="Logo Andes Brokers" height="40" />
             </a>
 
@@ -59,7 +36,8 @@
     </header>
 
     <!-- ========== CONTENIDO PRINCIPAL ========== -->
-    <main id="contenido">
+    <p class="demo-banner">Demo de portafolio · Propiedades, precios y ubicaciones de ejemplo</p>
+    <main id="contenido" tabindex="-1">
 
         <!-- ===== SECCIÓN INICIO ===== -->
         <section id="inicio" class="main-section">
@@ -131,11 +109,7 @@
                         <p>Usamos comparables reales del último trimestre, tendencia por sector, estado de la
                             propiedad y tasación profesional.</p>
                     </details>
-                    <details class="faq__item">
-                        <summary>¿Cuánto es la comisión?</summary>
-                        <p>Venta: 2% + IVA por parte. Arriendo: 50% + IVA del canon por parte. Todo se formaliza
-                            en contrato de corretaje.</p>
-                    </details>
+
                     <details class="faq__item">
                         <summary>¿Qué documentos necesito para vender?</summary>
                         <p>Títulos de dominio, certificado de hipotecas y gravámenes, certificado de avalúo
@@ -159,10 +133,9 @@
                     <!-- Sobre la empresa -->
                     <div class="info-card">
                         <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=600&q=80"
-                            alt="Equipo de corretaje" width="600" height="450">
+                            alt="Casa de referencia" width="600" height="450">
                         <h3>Nuestra Historia</h3>
-                        <p>Somos un equipo de profesionales con más de 15 años en corretaje, ayudando a clientes a
-                            invertir y vender propiedades con seguridad y eficacia.</p>
+                        <p>Andes Brokers es la marca ficticia de esta demo. El sitio reúne la búsqueda de propiedades, sus fichas y una sección de construcción.</p>
                     </div>
 
                     <!-- Cursos y formación -->
@@ -176,9 +149,8 @@
                     <!-- Logros -->
                     <div class="info-card">
                         <img src="./imagenes/file_20231208211319.jpg" alt="Logros y premios" width="600" height="450">
-                        <h3>Logros Destacados</h3>
-                        <p>Más de 500 propiedades gestionadas, premios a la excelencia en atención al cliente y
-                            reconocimiento nacional por innovación en corretaje digital.</p>
+                        <h3>Catálogo de ejemplo</h3>
+                        <p>Explora casos de ejemplo para comparar entre distintas propiedades y operaciones.</p>
                     </div>
                 </div>
 
@@ -191,17 +163,16 @@
         </section>
 
         <!-- ===== SECCIÓN CONSTRUCCIÓN DE CASAS ===== -->
-        <section id="construccion" class="main-section">
-            <!-- Aquí va:
-            - Servicios de construcción y diseño
-            - Galería de proyectos realizados
-            - Proceso paso a paso (ej: planificación, diseño, ejecución, entrega)
-            - Beneficios de trabajar con ustedes
-            -->
+        <section id="construccion" class="main-section" aria-labelledby="titulo-prefabricadas">
+            <div class="container prefab-catalog">
+                <h1 id="titulo-prefabricadas">Casas prefabricadas</h1>
+                <p>Compara superficies, distribuciones y qué incluye cada modelo. Las fichas y los planos son referenciales.</p>
+                <div class="prefab-grid" id="modelos-prefabricados"></div>
+            </div>
         </section>
 
         <!-- ===== SECCIÓN COMPRA ===== -->
-        <section class="hero" id="compra" class="main-section" aria-label="Portada">
+        <section class="hero main-section" id="compra" aria-label="Catálogo inmobiliario">
             <div class="container hero__content">
                 <h1>Corretaje inmobiliario confiable, <span class="txt-gradient">resultados medibles</span>.</h1>
                 <p>Vendemos y arrendamos tu propiedad con estrategia, marketing digital y gestión documental
@@ -225,16 +196,13 @@
                     <button class="btn btn--primary" type="submit">Buscar</button>
                 </form>
 
-                <ul class="hero__badges" aria-label="Diferenciadores">
-                    <li>+500 operaciones cerradas</li>
-                    <li>Tasación profesional</li>
-                    <li>Contrato y gestión notarial</li>
-                </ul>
+
             </div>
 
             <div class="container">
                 <div class="listings__head">
                     <h2 id="t-propiedades-compra">Propiedades</h2>
+                    <p id="estado-catalogo" role="status"></p>
                 </div>
                 <!-- Contenedor para todas las propiedades -->
                 <div class="cards" id="cards-compra" aria-live="polite"></div>
@@ -246,20 +214,14 @@
             <div class="container contact__grid">
                 <div class="contact__intro">
                     <h2 id="t-contacto">Conversemos tu propiedad</h2>
-                    <p>Completa el formulario y un corredor te contactará dentro del horario laboral. También
-                        puedes escribirnos directo por WhatsApp.</p>
-                    <ul class="contact__points">
-                        <li>Oficina: Apoquindo 4321, Las Condes</li>
-                        <li>Teléfono: <a href="tel:+56221234567">+56 2 2123 4567</a></li>
-                        <li>Correo: <a href="mailto:contacto@andesbrokers.cl">contacto@andesbrokers.cl</a></li>
-                    </ul>
+                    <p>Prueba el flujo de consulta, visita o cotización con datos ficticios.</p>
                 </div>
 
                 <form id="contact-form" class="form" action="#" method="post" aria-describedby="legal">
                     <div class="form__row">
                         <div class="input">
                             <label for="nombre">Nombre</label>
-                            <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" required />
+                            <input id="nombre" name="nombre" type="text" minlength="3" placeholder="Tu nombre" required />
                         </div>
                         <div class="input">
                             <label for="email">Email</label>
@@ -279,6 +241,7 @@
                                 <option>Quiero vender</option>
                                 <option>Quiero arrendar</option>
                                 <option>Quiero comprar</option>
+                                <option>Cotizar prefabricada</option>
                                 <option>Asesoría/tasación</option>
                             </select>
                         </div>
@@ -286,14 +249,14 @@
 
                     <div class="input">
                         <label for="mensaje">Mensaje</label>
-                        <textarea id="mensaje" name="mensaje" rows="5"
+                        <textarea id="mensaje" name="mensaje" rows="5" minlength="10" required
                             placeholder="Cuéntanos brevemente tu necesidad"></textarea>
                     </div>
 
                     <div class="form__actions">
-                        <button class="btn btn--primary" type="submit">Enviar consulta</button>
-                        <p id="legal" class="form__legal">Al enviar aceptas nuestro tratamiento de datos según
-                            la <a href="#politica">Política de Privacidad</a>.</p>
+                        <button class="btn btn--primary" type="submit">Simular envío</button>
+                        <p id="legal" class="form__legal">El formulario valida los datos en el navegador. La consulta no se envía.</p>
+                        <p id="contacto-estado" role="status"></p>
                     </div>
                 </form>
             </div>
@@ -311,95 +274,12 @@
 
     <!-- ========== FOOTER ========== -->
     <footer class="footer" role="contentinfo">
-        <div class="container footer__grid">
-            <div class="footer__contact">
-                <h3>Contacto</h3>
-                <ul>
-                    <li><a href="mailto:contacto@andesbrokers.cl">contacto@andesbrokers.cl</a></li>
-                    <li><a href="tel:+56221234567">+56 2 2123 4567</a></li>
-                    <li>Apoquindo 4321, Las Condes</li>
-                </ul>
-            </div>
-
-            <div class="footer__legal">
-                <h3>Legal</h3>
-                <ul>
-                    <li><a href="#">Política de Privacidad</a></li>
-                    <li><a href="#">Términos y Condiciones</a></li>
-                </ul>
-            </div>
-
-            <div class="footer__social">
-                <h3>Síguenos</h3>
-                <div class="footer__icons">
-                    <a href="https://facebook.com" target="_blank" aria-label="Facebook">
-                        <i class="fab fa-facebook-f"></i>
-                    </a>
-                    <a href="https://instagram.com" target="_blank" aria-label="Instagram">
-                        <i class="fab fa-instagram"></i>
-                    </a>
-                    <a href="https://wa.me/569XXXXXXXX" target="_blank" aria-label="WhatsApp">
-                        <i class="fab fa-whatsapp"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer__bottom">
-            <p>© <span id="year">2025</span> Andes Brokers. Todos los derechos reservados.</p>
+        <div class="container footer__bottom">
+            <p>Andes Brokers · Demo de portafolio</p>
         </div>
     </footer>
 
-    <!-- Datos estructurados -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@graph": [
-        {
-            "@type": ["Organization","RealEstateAgent"],
-            "name": "Andes Brokers",
-            "url": "https://www.ejemplo-andesbrokers.cl/",
-            "logo": "https://www.ejemplo-andesbrokers.cl/logo.png",
-            "telephone": "+56 2 2123 4567",
-            "email": "contacto@andesbrokers.cl",
-            "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Apoquindo 4321",
-            "addressLocality": "Las Condes",
-            "addressRegion": "RM",
-            "addressCountry": "CL"
-            },
-            "sameAs": [
-            "https://www.facebook.com/andesbrokers",
-            "https://www.instagram.com/andesbrokers",
-            "https://www.linkedin.com/company/andesbrokers"
-            ]
-        },
-        {
-            "@type": "Product",
-            "name": "Departamento 2D/2B con balcón — Providencia",
-            "sku": "AB-0001",
-            "brand": "Andes Brokers",
-            "offers": {
-            "@type": "Offer",
-            "priceCurrency": "CLP",
-            "price": "165000000",
-            "availability": "https://schema.org/InStock",
-            "url": "https://www.ejemplo-andesbrokers.cl/propiedad/AB-0001"
-            }
-        }
-        ]
-    }
-    </script>
-
-    <!-- Scripts -->
     <script type="module" src="./app.js"></script>
-    <script type="module" src="propiedades.js"></script>
-
-    <!-- Botón flotante de WhatsApp -->
-    <a href="https://wa.me/56942356717" class="btn-whatsapp" target="_blank" aria-label="Chat con WhatsApp">
-        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
-    </a>
 </body>
 
 </html>

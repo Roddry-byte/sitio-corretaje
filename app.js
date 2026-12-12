@@ -1,5 +1,7 @@
-import { $, norm, validateEmail } from './utils.js';
-import { PROPIEDADES, cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
+import { $, validateEmail } from './utils.js';
+import { cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
+import { buscarPropiedades } from './catalogo.js';
+import { renderPrefabricadas } from './prefabricadas.js';
 
 const LEAFLET_CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_SCRIPT_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js';
@@ -99,7 +101,8 @@ const initializeDetailMap = (propiedad, scope) => {
 
         loadLeafletModule()
             ?.then((Leaflet) => {
-                if (!Leaflet || container._leaflet_id) return;
+                if (!container.isConnected || container._leaflet_id) return;
+                if (!Leaflet) { container.textContent = "Mapa no disponible. Consulta la comuna indicada en la ficha."; return; }
 
                 const map = Leaflet.map(container, {
                     scrollWheelZoom: false,
@@ -108,7 +111,7 @@ const initializeDetailMap = (propiedad, scope) => {
                     keyboard: false
                 }).setView(propiedad.coords, 16);
 
-                Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+                Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
                 Leaflet.marker(propiedad.coords).addTo(map);
             })
             .catch((error) => {
@@ -129,8 +132,12 @@ const showSection = (sectionId) => {
     const target = document.getElementById(sectionId);
     if (!target) return null;
 
-    document.querySelectorAll('main section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('main > section').forEach(sec => sec.classList.remove('active'));
     target.classList.add('active');
+    document.querySelectorAll('.nav__menu a').forEach(link => {
+        if (link.hash === '#' + sectionId) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    });
     return target;
 };
 
@@ -147,27 +154,12 @@ const ensureRelatedCarouselInit = () => {
 // MANEJO DE PROPIEDADES RELACIONADAS Y NAVEGACIÓN A DETALLES
 // ============================
 
-// Event listener para navegación desde propiedades relacionadas
-document.addEventListener("click", (e) => {
-    const relatedCard = e.target.closest(".related-card");
-    if (!relatedCard) return;
-
-    e.preventDefault();
-    const id = relatedCard.dataset.id;
-    if (typeof PROPIEDADES === 'undefined') return;
-
-    const propiedad = PROPIEDADES.find(p => p.id === id);
-    if (!propiedad) return;
-
-    mostrarDetalle(propiedad);
-});
-
 // Función para mostrar el detalle de una propiedad
-function mostrarDetalle(propiedad) {
+function mostrarDetalle(propiedad, catalogo) {
     const detalle = document.getElementById("detalle-contenido");
     if (!detalle || typeof detalleTemplate === 'undefined') return;
 
-    detalle.innerHTML = detalleTemplate(propiedad);
+    detalle.innerHTML = detalleTemplate(propiedad, catalogo);
 
     const detalleSection = showSection("detalle-propiedad");
 
@@ -183,63 +175,6 @@ function mostrarDetalle(propiedad) {
 
     scrollToTop();
 }
-
-// Event listener para botón "Volver"
-document.addEventListener("click", (e) => {
-    if (e.target.id === "volver-listado") {
-        showSection('compra');
-        scrollToTop();
-    }
-});
-
-// ============================
-// NAVEGACIÓN Y MENÚ
-// ============================
-
-/**
- * Menú hamburguesa responsive
- */
-document.addEventListener("DOMContentLoaded", () => {
-    const toggle = document.querySelector('.nav__toggle');
-    const menu = document.querySelector('.nav__menu');
-
-    if (toggle && menu) {
-        toggle.addEventListener('click', () => {
-            menu.classList.toggle('active');
-        });
-    }
-});
-
-/**
- * Navegación por secciones de página
- */
-document.addEventListener("DOMContentLoaded", () => {
-    const menuLinks = document.querySelectorAll('.nav__menu a');
-    const sections = document.querySelectorAll('main section');
-    const menu = document.querySelector('.nav__menu');
-
-    // Mostrar primera sección al cargar
-    sections.forEach((sec, i) => {
-        sec.classList.toggle('active', i === 0);
-    });
-
-    menuLinks.forEach(link => {
-        link.addEventListener('click', e => {
-            e.preventDefault();
-            const targetId = link.getAttribute('href').substring(1);
-            const targetSection = showSection(targetId);
-            if (!targetSection) return;
-
-            // Cerrar menú responsive
-            if (menu && menu.classList.contains('active')) {
-                menu.classList.remove('active');
-            }
-
-            // Scroll al inicio con offset para evitar superposición con header
-            scrollToTop();
-        });
-    });
-});
 
 // ============================
 // CARRUSELES
@@ -467,49 +402,6 @@ export function initRelatedCarousel() {
 }
 
 // ============================
-// INICIALIZACIÓN DE MAPAS
-// ============================
-
-/**
- * Mapa individual por propiedad con offset para evitar superposición
- */
-const initPropertyMap = (mapContainer) => {
-    if (!mapContainer || mapContainer._leaflet_id) return;
-
-    waitForVisibility(mapContainer).then((visible) => {
-        if (!visible || mapContainer._leaflet_id) return;
-
-        loadLeafletModule()
-            ?.then((Leaflet) => {
-                if (!Leaflet || mapContainer._leaflet_id) return;
-
-                const map = Leaflet.map(mapContainer, {
-                    scrollWheelZoom: false,
-                    doubleClickZoom: false,
-                    boxZoom: false,
-                    keyboard: false
-                }).setView([-33.4378, -70.6505], 16);
-
-                Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                }).addTo(map);
-
-                const polygon = Leaflet.polygon([
-                    [-33.4376, -70.6510],
-                    [-33.4376, -70.6500],
-                    [-33.4380, -70.6500],
-                    [-33.4380, -70.6510]
-                ]).addTo(map).bindPopup("Área en venta");
-
-                map.fitBounds(polygon.getBounds());
-            })
-            .catch((error) => {
-                console.error('Error al inicializar el mapa de la ficha:', error);
-            });
-    });
-};
-
-// ============================
 // LIGHTBOX PARA IMÁGENES
 // ============================
 
@@ -639,7 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        alert("Formulario enviado con éxito. ¡Nos pondremos en contacto contigo pronto!");
+        document.getElementById("contacto-estado").textContent = "Consulta de demostración validada. No se envió a ningún destinatario.";
         form.reset();
     });
 });
@@ -670,187 +562,186 @@ export function renderPropiedades(lista) {
     cardsCompra.setAttribute('aria-busy', 'false');
 }
 
-// ============================
-// NAVEGACIÓN ENTRE VISTAS
-// ============================
+const seccionesPublicas = new Set(['inicio', 'quienes-somos', 'construccion', 'compra', 'contacto']);
+const catalogo = new Map();
+let destacadosListos;
 
-/**
- * CTA para ir a sección de contacto
- */
-document.addEventListener("DOMContentLoaded", () => {
-    const ctaButton = document.querySelector('.cta-section .btn-primary');
+function cerrarMenu() {
+    $('.nav__menu')?.classList.remove('active');
+    $('.nav__toggle')?.setAttribute('aria-expanded', 'false');
+}
 
-    if (ctaButton) {
-        ctaButton.addEventListener('click', (e) => {
-            e.preventDefault();
+function abrirSeccion(id) {
+    cerrarMenu();
+    showSection(id);
+    if (window.location.hash !== '#' + id) window.location.hash = id;
+    scrollToTop();
+}
 
-            const targetSection = showSection('contacto');
-            const menu = document.querySelector('.nav__menu');
+function actualizarFavorito(boton) {
+    const activo = localStorage.getItem('corretaje:favorito:' + boton.dataset.favorito) === '1';
+    boton.setAttribute('aria-pressed', String(activo));
+    boton.textContent = activo ? 'Quitar favorito' : 'Guardar favorito';
+}
 
-            if (targetSection && menu && menu.classList.contains('active')) {
-                menu.classList.remove('active');
-            }
-            if (!targetSection) return;
+async function mostrarRuta() {
+    const destino = window.location.hash.slice(1);
+    if (seccionesPublicas.has(destino)) {
+        showSection(destino);
+        return;
+    }
+    if (!destino.startsWith('propiedad=')) {
+        if (destino !== 'contenido') showSection(window.location.search ? 'compra' : 'inicio');
+        return;
+    }
 
-            scrollToTop();
+    const codigo = destino.slice('propiedad='.length);
+    const panel = $('#detalle-contenido');
+    showSection('detalle-propiedad');
+    panel.textContent = 'Cargando ficha…';
+    try {
+        if (!/^[A-Z0-9-]{1,40}$/i.test(codigo)) {
+            panel.textContent = 'No encontramos esta propiedad.';
+            return;
+        }
+        await destacadosListos;
+        const propiedad = catalogo.get(codigo.toUpperCase()) ?? (await buscarPropiedades({ codigo })).propiedades[0];
+        if (window.location.hash.slice(1) !== destino) return;
+        if (!propiedad) {
+            panel.textContent = 'No encontramos esta propiedad.';
+            return;
+        }
+        mostrarDetalle(propiedad, [...catalogo.values()]);
+        try { actualizarFavorito($('[data-favorito]', panel)); } catch { /* Almacenamiento deshabilitado. */ }
+    } catch {
+        if (window.location.hash.slice(1) === destino) panel.textContent = 'No pudimos cargar la ficha. Vuelve al catálogo para reintentar.';
+    }
+}
 
-            setTimeout(() => {
-                const firstInput = targetSection.querySelector('#nombre');
-                if (firstInput) {
-                    firstInput.focus();
-                }
-            }, 500);
-        });
+function prepararConsulta(enlace) {
+    const mensaje = $('#mensaje');
+    if (enlace.dataset.modelo) {
+        $('#motivo').value = 'Cotizar prefabricada';
+        mensaje.value = `Me interesa cotizar el modelo ${enlace.dataset.modelo}.`;
+    }
+    if (enlace.dataset.propiedad) {
+        $('#motivo').value = enlace.dataset.operacion === 'Arriendo' ? 'Quiero arrendar' : 'Quiero comprar';
+        mensaje.value = `Me interesa simular una visita para la propiedad ${enlace.dataset.propiedad}.`;
+    }
+    $('#contacto-estado').textContent = '';
+}
+
+document.addEventListener('click', async evento => {
+    const navToggle = evento.target.closest('.nav__toggle');
+    if (navToggle) {
+        const abierto = $('.nav__menu').classList.toggle('active');
+        navToggle.setAttribute('aria-expanded', String(abierto));
+        return;
+    }
+    const enlace = evento.target.closest('a[href^="#"]');
+    if (enlace && seccionesPublicas.has(enlace.hash.slice(1))) {
+        evento.preventDefault();
+        if (enlace.hash === '#contacto') prepararConsulta(enlace);
+        abrirSeccion(enlace.hash.slice(1));
+        if (enlace.hash === '#contacto' && (enlace.dataset.modelo || enlace.dataset.propiedad)) {
+            $('#nombre').focus({ preventScroll: true });
+        }
+        return;
+    }
+    if (evento.target.closest('#volver-listado')) {
+        abrirSeccion('compra');
+        return;
+    }
+    const tarjeta = evento.target.closest('.related-card') ?? evento.target.closest('.btn-mas-detalles')?.closest('.property');
+    if (tarjeta) {
+        window.location.hash = 'propiedad=' + encodeURIComponent(tarjeta.dataset.id);
+        return;
+    }
+    const favorito = evento.target.closest('[data-favorito]');
+    const feedback = $('.detail-feedback');
+    if (favorito) {
+        const llave = 'corretaje:favorito:' + favorito.dataset.favorito;
+        try {
+            if (localStorage.getItem(llave)) localStorage.removeItem(llave);
+            else localStorage.setItem(llave, '1');
+            actualizarFavorito(favorito);
+        } catch {
+            feedback.textContent = 'Este navegador no puede guardar favoritos.';
+        }
+        return;
+    }
+    if (evento.target.closest('[data-compartir]')) {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            feedback.textContent = 'Enlace copiado.';
+        } catch {
+            feedback.textContent = 'Copia el enlace desde la barra de direcciones.';
+        }
     }
 });
 
+window.addEventListener('hashchange', mostrarRuta);
 
+document.addEventListener('DOMContentLoaded', () => {
+    renderPrefabricadas();
 
-
-/**
- * Navegación a detalles desde tarjetas principales - CORREGIDO
- */
-document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".btn-mas-detalles");
-    if (!btn) return;
-
-    e.preventDefault();
-
-    const propertyEl = btn.closest(".property");
-    const id = propertyEl?.dataset.id;
-    if (!id || typeof PROPIEDADES === 'undefined') return;
-
-    const propiedad = PROPIEDADES.find(p => p.id === id);
-    if (!propiedad) return;
-
-    mostrarDetalle(propiedad);
-});
-
-// ============================
-// FUNCIONES UTILITARIAS
-// ============================
-
-/**
- * Gestión de favoritos
- */
-document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('property__favorite')) {
-        e.target.classList.toggle('active');
-        console.log('Propiedad agregada/removida de favoritos');
+    const form = $('#compra form.search');
+    const q = $('#q', form);
+    const operacion = $('[name="operacion"]', form);
+    const tipo = $('[name="tipo"]', form);
+    const estado = $('#estado-catalogo');
+    const cards = $('#cards-compra');
+    const params = new URLSearchParams(window.location.search);
+    q.value = (params.get('q') ?? '').slice(0, 120);
+    for (const control of [operacion, tipo]) {
+        control.value = params.get(control.name) ?? '';
+        if (control.selectedIndex < 0) control.value = '';
     }
-});
 
-// ============================
-// INICIALIZACIÓN Y FILTROS
-// ============================
-
-/**
- * Inicialización del sistema de filtros y búsqueda
- */
-document.addEventListener("DOMContentLoaded", () => {
-    const form = document.querySelector("#compra form.search");
-    if (!form) return;
-
-    const q = $("#q", form);
-    const operacion = $("select[name='operacion']", form);
-    const tipo = $("select[name='tipo']", form);
-
-    const readFilters = () => ({
-        q: q?.value?.trim() || "",
-        operacion: operacion?.value || "",
-        tipo: tipo?.value || ""
+    const inicial = buscarPropiedades();
+    destacadosListos = inicial.then(({ propiedades }) => {
+        for (const p of propiedades) catalogo.set(p.id, p);
+        renderPropiedadesDestacadas(propiedades, initSlider);
+    }).catch(() => {
+        $('#propiedades-destacadas').textContent = 'El catálogo no está disponible en este momento.';
     });
 
-    const updateQueryParams = (filters) => {
-        if (typeof history?.replaceState !== "function") return;
-
-        const params = new URLSearchParams();
-        if (filters.q) params.set("q", filters.q);
-        if (filters.operacion) params.set("operacion", filters.operacion);
-        if (filters.tipo) params.set("tipo", filters.tipo);
-
-        const { pathname, hash, search } = window.location;
-        const newSearch = params.toString();
-        const newUrl = `${pathname}${newSearch ? `?${newSearch}` : ""}${hash || ""}`;
-
-        if (`${pathname}${search}${hash || ""}` !== newUrl) {
-            history.replaceState(history.state, "", newUrl);
-        }
-    };
-
-    const aplicarFiltros = (e, { skipHistory } = {}) => {
-        e?.preventDefault();
-        const filters = readFilters();
-        const query = norm(filters.q);
-
-        const resultados = PROPIEDADES.filter((p) => {
-            const matchQ =
-                !query ||
-                norm(`${p.titulo} ${p.comuna} ${p.tipo} ${p.id}`).includes(query);
-            const matchOp = !filters.operacion || p.operacion === filters.operacion;
-            const matchTipo = !filters.tipo || p.tipo === filters.tipo;
-            return matchQ && matchOp && matchTipo;
-        });
-
-        renderPropiedades(resultados);
-
-        if (!skipHistory) {
-            updateQueryParams(filters);
-        }
-    };
-
-    const setControlValue = (control, value) => {
-        if (!control) return;
-        if (control.tagName === "SELECT") {
-            const hasOption = Array.from(control.options || []).some((option) => option.value === value);
-            control.value = hasOption ? value : "";
-        } else {
-            control.value = value || "";
-        }
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    setControlValue(q, params.get("q") || "");
-    setControlValue(operacion, params.get("operacion") || "");
-    setControlValue(tipo, params.get("tipo") || "");
-
-    form.addEventListener("submit", (event) => aplicarFiltros(event));
-    [q, operacion, tipo].forEach((el) => el?.addEventListener("change", aplicarFiltros));
-
-    aplicarFiltros(null, { skipHistory: true });
-});
-
-// ============================
-// INICIALIZACIÓN PROPIEDADES DESTACADAS
-// ============================
-
-/**
- * Inicialización de propiedades destacadas en la sección inicio
- */
-document.addEventListener("DOMContentLoaded", () => {
-    // Renderizar propiedades destacadas cuando se carga la página
-    if (typeof renderPropiedadesDestacadas === 'function') {
-        renderPropiedadesDestacadas();
-    }
-});
-
-/**
- * Navegación del botón "Ver todas las propiedades"
- */
-document.addEventListener("click", (e) => {
-    if (e.target.classList.contains("btn-ver-todas")) {
-        e.preventDefault();
-
-        const seccionCompra = showSection('compra');
-        const menu = document.querySelector('.nav__menu');
-
-        if (seccionCompra) {
-
-            // Cerrar menú si está abierto
-            if (menu && menu.classList.contains('active')) {
-                menu.classList.remove('active');
+    let consulta;
+    async function aplicarFiltros(evento, primeraCarga = false) {
+        evento?.preventDefault();
+        consulta?.abort();
+        const actual = new AbortController();
+        consulta = actual;
+        const filtros = { q: q.value.trim(), operacion: operacion.value, tipo: tipo.value };
+        if (!primeraCarga) {
+            const url = new URL(window.location.href);
+            for (const [clave, valor] of Object.entries(filtros)) {
+                if (valor) url.searchParams.set(clave, valor);
+                else url.searchParams.delete(clave);
             }
-            scrollToTop();
+            history.replaceState(history.state, '', url);
+        }
+        estado.textContent = 'Buscando propiedades…';
+        cards.replaceChildren();
+        cards.setAttribute('aria-busy', 'true');
+        try {
+            const { origen, propiedades } = primeraCarga && !Object.values(filtros).some(Boolean)
+                ? await inicial : await buscarPropiedades(filtros, { signal: actual.signal });
+            if (actual.signal.aborted) return;
+            for (const p of propiedades) catalogo.set(p.id, p);
+            renderPropiedades(propiedades);
+            const cantidad = propiedades.length === 1 ? '1 resultado' : `${propiedades.length} resultados`;
+            estado.textContent = `${cantidad} · ${origen === 'postgresql' ? 'PostgreSQL' : 'Catálogo de ejemplo'}`;
+        } catch (error) {
+            if (!actual.signal.aborted) {
+                estado.textContent = error.message || 'No pudimos cargar las propiedades.';
+                cards.setAttribute('aria-busy', 'false');
+            }
         }
     }
+
+    form.addEventListener('submit', aplicarFiltros);
+    [q, operacion, tipo].forEach(control => control.addEventListener('change', aplicarFiltros));
+    aplicarFiltros(null, true);
+    mostrarRuta();
 });
