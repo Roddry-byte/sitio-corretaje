@@ -1,5 +1,6 @@
+import { elegirDestacadas, iniciarAyudaFlotante, iniciarCarruselDestacadas, registrarVisitaDestacada } from './portada.js';
 import { $, formatearUF, validateEmail } from './utils.js';
-import { cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
+import { cardTemplate, detalleTemplate, renderPropiedadPortada, renderPropiedadesDestacadas } from './propiedades.js';
 import { buscarPropiedades } from './catalogo.js';
 import { renderPrefabricadas } from './prefabricadas.js';
 
@@ -128,9 +129,11 @@ const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
 };
 
+let cerrarAyuda;
 const showSection = (sectionId) => {
     const target = document.getElementById(sectionId);
     if (!target) return null;
+    cerrarAyuda?.();
 
     const float = $('#contacto-flotante');
     if (sectionId !== 'detalle-propiedad') {
@@ -627,6 +630,7 @@ async function mostrarRuta() {
             panel.textContent = 'No encontramos esta propiedad.';
             return;
         }
+        registrarVisitaDestacada(propiedad.id);
         mostrarDetalle(propiedad, [...catalogo.values()]);
         sincronizarControles();
         const titulo = $('.detail-title', panel);
@@ -639,6 +643,10 @@ async function mostrarRuta() {
 
 function prepararConsulta(enlace) {
     const mensaje = $('#mensaje');
+    if (enlace.dataset.equipo) {
+        $('#motivo').value = 'Asesoría/tasación';
+        mensaje.value = 'Hola, ' + enlace.dataset.equipo + '. Quisiera consultar sobre ';
+    }
     if (enlace.dataset.modelo) {
         $('#motivo').value = 'Cotizar prefabricada';
         mensaje.value = `Me interesa cotizar el modelo ${enlace.dataset.modelo}.`;
@@ -661,7 +669,7 @@ document.addEventListener('click', async evento => {
     if (enlace && seccionesPublicas.has(enlace.hash.slice(1))) {
         evento.preventDefault();
         if (enlace.hash === '#contacto') prepararConsulta(enlace);
-        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad;
+        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad || enlace.dataset.equipo;
         abrirSeccion(enlace.hash.slice(1));
         const destino = document.getElementById(enlace.hash.slice(1));
         const titulo = destino.querySelector('h1, h2');
@@ -759,6 +767,7 @@ window.addEventListener('hashchange', mostrarRuta);
 
 document.addEventListener('DOMContentLoaded', () => {
     renderPrefabricadas();
+    cerrarAyuda = iniciarAyudaFlotante();
 
     const form = $('#compra form.search');
     const q = $('#q', form);
@@ -831,7 +840,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const inicial = buscarPropiedades();
     destacadosListos = inicial.then(({ propiedades }) => {
         for (const p of propiedades) catalogo.set(p.id, p);
-        renderPropiedadesDestacadas(propiedades, initSlider);
+        renderPropiedadPortada(propiedades);
+        renderPropiedadesDestacadas(elegirDestacadas(propiedades, esFavorito), initSlider);
+        iniciarCarruselDestacadas();
         initLightbox($('#propiedades-destacadas'));
         sincronizarControles();
     }).catch(() => {
@@ -868,17 +879,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     form.addEventListener('submit', aplicarFiltros);
-    $('#busqueda-inicio').addEventListener('submit', evento => {
-        evento.preventDefault();
+    const inicioOperacion = $('#inicio-operacion');
+    const inicioTipo = $('#inicio-tipo');
+    for (const [destino, origen] of [[inicioOperacion, operacion], [inicioTipo, tipo]]) {
+        for (const opcion of origen.options) {
+            if (opcion.value) destino.add(opcion.cloneNode(true));
+        }
+    }
+
+    function buscarDesdeInicio(texto, tipoOperacion, tipoPropiedad) {
         form.reset();
-        q.value = $('#inicio-q').value;
+        q.value = texto;
+        operacion.value = tipoOperacion;
+        tipo.value = tipoPropiedad;
         soloFavoritos = false;
         favoritos.setAttribute('aria-pressed', 'false');
         abrirSeccion('compra');
         aplicarFiltros();
         $('#catalogo-titulo').setAttribute('tabindex', '-1');
         $('#catalogo-titulo').focus({ preventScroll: true });
+    }
+    $('#busqueda-inicio').addEventListener('submit', evento => {
+        evento.preventDefault();
+        buscarDesdeInicio($('#inicio-q').value, inicioOperacion.value, inicioTipo.value);
     });
+    document.querySelectorAll('[data-buscar-operacion]').forEach(enlace => enlace.addEventListener('click', evento => {
+        if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+        buscarDesdeInicio('', enlace.dataset.buscarOperacion, '');
+    }));
     [operacion, tipo].forEach(control => control.addEventListener('change', aplicarFiltros));
     limpiar.addEventListener('click', () => {
         form.reset();

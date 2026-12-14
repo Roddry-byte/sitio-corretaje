@@ -52,22 +52,28 @@
             <div class="home-hero container">
                 <div class="home-hero__copy">
                     <p class="eyebrow">Compra y arriendo en Chile</p>
-                    <h1>Encuentra un lugar para tu próxima etapa.</h1>
-                    <p>Explora casas, departamentos y terrenos. Guarda los que te interesan y compáralos antes de decidir.</p>
-                    <form id="busqueda-inicio" class="home-search" role="search" aria-label="Búsqueda rápida">
-                        <label class="sr-only" for="inicio-q">Comuna o código de propiedad</label>
-                        <input id="inicio-q" type="search" maxlength="120" placeholder="Ej. Concepción o AB-0007" />
-                        <button class="btn btn--primary" type="submit">Buscar</button>
-                    </form>
-                    <div class="home-hero__actions">
-                        <a href="#compra" class="text-link">Ver catálogo <span aria-hidden="true">→</span></a>
-                        <a href="#construccion" class="text-link">Ver prefabricadas <span aria-hidden="true">→</span></a>
-                    </div>
+                    <h1>Encuentra tu próxima propiedad</h1>
                 </div>
-                <figure class="home-hero__image">
-                    <img src="./imagenes/casa33.jpg" alt="Casa de referencia del catálogo inmobiliario" fetchpriority="high" decoding="async" />
-                    <figcaption>Imagen referencial</figcaption>
-                </figure>
+                <form id="busqueda-inicio" class="home-search" role="search" aria-label="Búsqueda rápida">
+                    <label class="home-search__location" for="inicio-q">Comuna o código
+                        <input id="inicio-q" name="q" type="search" maxlength="120" placeholder="Ej. Concepción" />
+                    </label>
+                    <label for="inicio-operacion">Operación<select id="inicio-operacion" name="operacion"><option value="">Todas</option></select></label>
+                    <label for="inicio-tipo">Tipo de propiedad<select id="inicio-tipo" name="tipo"><option value="">Todos</option></select></label>
+                    <button class="btn btn--primary" type="submit">Buscar <span aria-hidden="true">→</span></button>
+                </form>
+                <div class="hero-property" id="propiedad-portada" hidden>
+                    <a class="hero-property__link" href="#compra">
+                        <img class="hero-property__photo" alt="" fetchpriority="high" decoding="async" />
+                        <div class="hero-property__caption">
+                            <span class="hero-property__meta"></span>
+                            <strong class="hero-property__title"></strong>
+                            <span class="hero-property__price"></span>
+                            <span class="hero-property__action">Ver propiedad <span aria-hidden="true">↗</span></span>
+                        </div>
+                        <span class="hero-property__note">Foto referencial</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Propiedades destacadas en la sección INICIO -->
@@ -78,42 +84,77 @@
                         <a href="#compra" class="text-link">Ver todo el catálogo <span aria-hidden="true">→</span></a>
                     </div>
 
-                    <!-- Contenedor dinámico para propiedades destacadas -->
-                    <div class="cards" id="propiedades-destacadas">
-                        <!-- Las propiedades se cargan dinámicamente aquí -->
+                    <p class="featured-note">Selección del catálogo, ajustada con los favoritos y las visitas de los últimos 30 días de este navegador.</p>
+                    <div class="featured-carousel" id="carrusel-destacadas" role="region" aria-roledescription="carrusel" aria-label="Propiedades destacadas">
+                        <div class="featured-viewport">
+                            <div class="cards" id="propiedades-destacadas" tabindex="0" aria-label="Usa las flechas para recorrer las propiedades y la barra espaciadora para pausar o reanudar"></div>
+                        </div>
+                        <button type="button" class="featured-arrow" data-destacadas="anterior" aria-label="Destacada anterior" aria-controls="propiedades-destacadas" hidden>
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>
+                        </button>
+                        <button type="button" class="featured-arrow" data-destacadas="siguiente" aria-label="Siguiente destacada" aria-controls="propiedades-destacadas" hidden>
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- FAQ -->
-            <div class="faq" id="faq" aria-labelledby="t-faq">
+            <section class="home-services" aria-labelledby="servicios-titulo">
                 <div class="container">
-                    <h2 id="t-faq">Preguntas frecuentes</h2>
-                    <details class="faq__item">
-                        <summary>¿Cómo calculan el precio de venta?</summary>
-                        <p>En una venta real se revisan propiedades comparables, ubicación, estado del inmueble y, cuando corresponde, una tasación profesional. Los valores de este catálogo son ficticios.</p>
-                    </details>
-
-                    <details class="faq__item">
-                        <summary>¿Qué documentos necesito para vender?</summary>
-                        <p>Como punto de partida, reúne los antecedentes de dominio y gravámenes. Los documentos que correspondan se revisan según el inmueble y la operación.</p>
-                    </details>
+                    <header class="services-intro"><p class="eyebrow">Cómo te acompañamos</p><h2 id="servicios-titulo">Nuestros servicios</h2>
+                    <p>Desde encontrar una propiedad hasta preparar tu siguiente paso.</p></header>
+                    <div class="service-grid">
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23 24 8l17 15M12 21v18h24V21M21 39V28h7v11"/></svg>
+                            <h3>Compra y venta</h3><p>Revisa opciones de compra o consulta por la venta de tu propiedad.</p>
+                            <a class="text-link" href="#compra" data-buscar-operacion="Venta">Ver propiedades en venta <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="17" r="8"/><path d="M25 23 9 39v-7l5-5h5v-5l4-4m9-3h.01"/></svg>
+                            <h3>Arriendos</h3><p>Compara precios mensuales, ubicaciones y características.</p>
+                            <a class="text-link" href="#compra" data-buscar-operacion="Arriendo">Ver opciones de arriendo <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24 24 10l17 14M11 23v15h26V23M24 11v27M11 29h26M5 38h38"/></svg>
+                            <h3>Casas prefabricadas</h3><p>Explora plantas amobladas y revisa qué incluye cada modelo.</p>
+                            <a class="text-link" href="#construccion">Explorar modelos <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7h17l6 6v27H13zM30 7v7h6M19 21h11m-11 6h11m-11 6h7"/></svg>
+                            <h3>Orientación para comprar</h3><p>Entiende qué consultar sobre crédito, subsidios y documentación.</p>
+                            <a class="text-link" href="#financiamiento">Ver guía de financiamiento <span aria-hidden="true">→</span></a>
+                        </article>
+                    </div>
                 </div>
-            </div>
+            </section>
         </section>
 
         <!-- ===== SECCIÓN QUIÉNES SOMOS ===== -->
-        <section id="quienes-somos" class="main-section">
+        <section id="quienes-somos" class="main-section" aria-labelledby="equipo-titulo">
             <div class="container about-panel">
-                <p class="eyebrow">El equipo detrás de Umbral</p>
-                <h1>Un buen trato parte con información clara.</h1>
-                <p class="about-lead"><strong>Nuestra visión:</strong> que elegir una propiedad sea más fácil, con fichas comparables, costos entendibles y orientación sobre el siguiente paso.</p>
-                <div class="team-grid" aria-label="Áreas del equipo">
-                    <article><span aria-hidden="true">01</span><h2>Corretaje</h2><p>Organiza la búsqueda y coordina visitas según lo que necesitas.</p></article>
-                    <article><span aria-hidden="true">02</span><h2>Gestión documental</h2><p>Ayuda a identificar qué antecedentes conviene revisar antes de avanzar.</p></article>
-                    <article><span aria-hidden="true">03</span><h2>Proyectos y construcción</h2><p>Explica el alcance de cada modelo y separa lo incluido de los costos por cotizar.</p></article>
-                </div>
-                <p class="fine-print">Umbral Propiedades es una marca ficticia. Se muestran áreas de trabajo de ejemplo, no personas ni servicios contratables.</p>
+                <header class="team-intro">
+                    <p class="eyebrow">El equipo detrás de Umbral</p>
+                    <h1 id="equipo-titulo">Un buen trato parte con información clara.</h1>
+                    <p class="about-lead">Nuestra visión es que puedas elegir con calma, comparar con datos claros y entender qué conviene revisar antes de tomar una decisión.</p>
+                </header>
+                <article class="team-profile" aria-labelledby="equipo-camila">
+                    <figure class="team-profile__portrait">
+                        <img src="./imagenes/equipo-camila.webp" width="600" height="750" loading="lazy" decoding="async" alt="Retrato ilustrativo de Camila Fuentes, un personaje ficticio" />
+                    </figure>
+                    <div class="team-profile__info">
+                        <p class="team-profile__tag">Perfil ficticio · Demo</p>
+                        <h2 id="equipo-camila">Camila Fuentes</h2>
+                        <p class="team-profile__role">Coordinación de corretaje</p>
+                        <p>Es tu primer punto de contacto para buscar, comprar o arrendar. Te ayuda a acotar la búsqueda, preparar una visita y saber qué preguntar antes de avanzar.</p>
+                        <a class="btn btn--primary" href="#contacto" data-equipo="Camila Fuentes">Consultar con Camila <span aria-hidden="true">→</span></a>
+                        <p class="fine-print">Abre el formulario de la demo. No se envían mensajes.</p>
+                    </div>
+                </article>
+                <section class="team-steps" aria-labelledby="equipo-pasos">
+                    <h2 id="equipo-pasos">Cómo te acompañamos</h2>
+                    <div class="team-grid">
+                        <article><span aria-hidden="true">01 / BUSCAR</span><h3>Acotamos las opciones</h3><p>Define tu presupuesto, las comunas que te sirven y lo que no estás dispuesto a transar.</p></article>
+                        <article><span aria-hidden="true">02 / VISITAR</span><h3>Preparamos la visita</h3><p>Confirma disponibilidad y anota tus dudas sobre el estado y los gastos de la propiedad.</p></article>
+                        <article><span aria-hidden="true">03 / REVISAR</span><h3>Ordenamos los antecedentes</h3><p>Distingue los datos por confirmar y qué documentos conviene revisar según la operación.</p></article>
+                    </div>
+                </section>
+                <p class="fine-print">Umbral Propiedades es una marca ficticia. El perfil y el retrato son de demostración.</p>
             </div>
         </section>
 
@@ -121,7 +162,7 @@
         <section id="construccion" class="main-section" aria-labelledby="titulo-prefabricadas">
             <div class="container prefab-catalog">
                 <h1 id="titulo-prefabricadas">Casas prefabricadas</h1>
-                <p>Compara superficies, distribuciones y qué incluye cada modelo. Las fichas y los planos son referenciales.</p>
+                <p>Explora cómo se vería cada casa por fuera, revisa su distribución y compara qué incluye cada modelo. Las ilustraciones y los planos son referenciales.</p>
                 <div class="prefab-grid" id="modelos-prefabricados"></div>
                 <p class="fine-print catalog-uf">Precios de ejemplo · <a href="https://www.sii.cl/valores_y_fechas/uf/uf2026.htm">UF del 12/12/2026</a>.</p>
                 <aside class="prefab-help">
@@ -177,83 +218,133 @@
 
         <section id="financiamiento" class="main-section funding-view" aria-labelledby="t-financiamiento">
             <div class="container">
-                <header class="catalog-heading">
-                    <p class="eyebrow">Guía para empezar</p>
-                    <h1 id="t-financiamiento">Financiamiento y subsidios</h1>
-                    <p>Qué consultar antes de comprar o construir una vivienda en Chile.</p>
+                <header class="catalog-heading funding-intro">
+                    <p class="eyebrow">Guía para empezar · Chile</p>
+                    <h1 id="t-financiamiento">¿Cómo financiar tu próxima vivienda?</h1>
+                    <p>Si quieres comprar con crédito, buscar un subsidio o construir en tu terreno, parte por la ruta que calza con tu caso.</p>
                 </header>
-                <div class="funding-topics">
-                    <details open>
-                        <summary>Crédito hipotecario para comprar</summary>
-                        <p>Si vas a comprar, puedes consultar a tu banco por un crédito hipotecario. La aprobación y las condiciones dependen de la evaluación del banco y de la propiedad. Si comparas ofertas, revisa la CAE, el costo total y los gastos asociados.</p>
-                        <a href="https://www.cmfchile.cl/educa/621/w3-article-27376.html">Guía de crédito hipotecario de la CMF</a>
-                    </details>
-                    <details>
-                        <summary>DS19 y cuenta de ahorro para la vivienda</summary>
-                        <p>El DS19 no es una cuenta de ahorro: es un programa para comprar en proyectos seleccionados por el MINVU. La cuenta de ahorro permite acreditar el ahorro cuando el programa lo exige. Confirma con el proyecto o con SERVIU si hay cupos y cuáles son los requisitos.</p>
-                        <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-de-integracion-social-y-territorial-ds19/">Consultar condiciones del DS19 en MINVU</a>
-                    </details>
-                    <details>
-                        <summary>Prefabricadas, subsidio DS1 y permisos</summary>
-                        <p>Si tienes terreno, consulta con SERVIU si el proyecto completo puede postular al DS1 para construcción en sitio propio. Solicita orientación a la Dirección de Obras Municipales sobre el Certificado de Informaciones Previas, la factibilidad de servicios y los permisos que correspondan. El kit por sí solo no garantiza elegibilidad.</p>
-                        <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-habitacional-para-construir-una-vivienda-de-hasta-2200-uf-ds1/">Revisar el DS1 de construcción en MINVU</a>
-                        <a href="https://www.bcn.cl/leychile/navegar?idNorma=13560&idParte=8632223">Consultar el artículo 116 en Ley Chile</a>
-                    </details>
+                <div class="funding-paths">
+                    <article class="funding-path">
+                        <p class="funding-chip">01 · Banco</p>
+                        <h2>Comprar con crédito</h2>
+                        <p>Antes de reservar, simula cuánto podrías financiar y cuánto necesitas tener ahorrado para el pie.</p>
+                        <details>
+                            <summary>Qué preguntar al banco</summary>
+                            <ul>
+                                <li>Pide el dividendo con seguros y el desglose de gastos, como tasación, escritura e inscripción.</li>
+                                <li>Compara la CAE y el costo total de ofertas para el mismo monto y plazo. Simular no equivale a una aprobación.</li>
+                                <li>Para vivienda nueva, pregunta a una entidad adscrita por el subsidio a la tasa y la garantía FOGAES. Dependen de requisitos y cupos.</li>
+                            </ul>
+                            <a href="https://www.cmfchile.cl/educa/621/w3-article-27376.html">Guía hipotecaria de la CMF</a>
+                            <a href="https://www.minvu.gob.cl/fogaes/">Subsidio a la tasa y FOGAES en MINVU</a>
+                        </details>
+                    </article>
+                    <article class="funding-path">
+                        <p class="funding-chip">02 · MINVU y SERVIU</p>
+                        <h2>Buscar un subsidio de compra</h2>
+                        <p>La cuenta de ahorro para la vivienda sirve para acreditar tu ahorro. No es lo mismo que un subsidio.</p>
+                        <details>
+                            <summary>Comparar DS1, DS19 y DS49</summary>
+                            <dl>
+                                <dt>DS1 · Sectores medios</dt>
+                                <dd>Apoya la compra de una vivienda nueva o usada. Revisa los tramos y el ahorro exigido según el llamado. <a href="https://www.chileatiende.gob.cl/fichas/19094">Ver DS1 para compra</a></dd>
+                                <dt>DS19 · Proyectos de integración</dt>
+                                <dd>Aplica a proyectos incorporados al programa. Confirma los cupos y requisitos directamente con el proyecto o con SERVIU. <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-de-integracion-social-y-territorial-ds19/">Ver DS19 en MINVU</a></dd>
+                                <dt>DS49 · Compra sin hipotecario</dt>
+                                <dd>Alternativa para hogares no propietarios que cumplen requisitos de vulnerabilidad y ahorro. Revisa el Registro Social de Hogares y los llamados. <a href="https://www.minvu.gob.cl/tramite/serviu-postulacion-individual-al-subsidio-fondo-solidario-de-eleccion-de-vivienda-d-s-n49/">Ver DS49 en MINVU</a></dd>
+                            </dl>
+                        </details>
+                    </article>
+                    <article class="funding-path">
+                        <p class="funding-chip">03 · Terreno propio</p>
+                        <h2>Construir una vivienda</h2>
+                        <p>Si ya tienes terreno, revisa si permite construir y qué incluye la cotización antes de comprar un modelo.</p>
+                        <details>
+                            <summary>Qué revisar para una prefabricada</summary>
+                            <ul>
+                                <li>Consulta a la Dirección de Obras Municipales por el Certificado de Informaciones Previas y los permisos aplicables. Comprueba la factibilidad de agua, alcantarillado y electricidad.</li>
+                                <li>Pide por separado kit, traslado, montaje, fundaciones y conexiones.</li>
+                                <li>Pregunta a SERVIU si el proyecto completo puede postular al DS1 para construcción en sitio propio. Comprar solo el kit no asegura el beneficio.</li>
+                            </ul>
+                            <a href="https://www.minvu.gob.cl/beneficio/vivienda/subsidio-habitacional-para-construir-una-vivienda-de-hasta-1600-uf-ds1/">Ver DS1 de construcción en MINVU</a>
+                            <a href="https://www.bcn.cl/leychile/navegar?idNorma=13560&amp;idParte=8632223">Normativa de edificación (art. 116)</a>
+                        </details>
+                    </article>
                 </div>
-                <p class="fine-print">Orientación general. No confirma que una propiedad de la demo califique ni reemplaza la revisión del banco, SERVIU o municipio.</p>
+                <aside class="funding-uf" aria-label="Precios en UF">
+                    <strong>¿Cómo leo un precio en UF?</strong>
+                    <p>Multiplica las UF por el valor en pesos de la fecha que corresponda. Los precios de la demo son referenciales y no confirman acceso a crédito o subsidio.</p>
+                    <a href="https://www.sii.cl/valores_y_fechas/uf/uf2026.htm">Consultar el valor oficial en el SII</a>
+                </aside>
             </div>
         </section>
 
         <!-- ===== SECCIÓN CONTACTO ===== -->
         <section class="contact main-section" id="contacto" aria-labelledby="t-contacto">
-            <div class="container contact__grid">
-                <div class="contact__intro">
-                    <h2 id="t-contacto">Hablemos de tu próxima propiedad</h2>
-                    <p>Prueba el flujo de consulta, visita o cotización con datos ficticios.</p>
-                </div>
+            <div class="container">
+                <div class="contact__grid">
+                    <header class="contact__intro">
+                        <p class="eyebrow">Contacto</p>
+                        <h1 id="t-contacto">Cuéntanos qué tienes en mente</h1>
+                        <p>Una visita, una venta o una casa prefabricada: elige el motivo y cuéntanos en qué estás.</p>
+                        <p class="contact__demo"><strong>Estás en una demo.</strong> Usa datos ficticios. No se envía ni se guarda tu consulta.</p>
+                    </header>
 
-                <form id="contact-form" class="form" action="#" method="post" aria-describedby="legal">
-                    <div class="form__row">
-                        <div class="input">
-                            <label for="nombre">Nombre</label>
-                            <input id="nombre" name="nombre" type="text" minlength="3" placeholder="Tu nombre" required />
+                    <form id="contact-form" class="form" action="#" method="post" aria-describedby="legal">
+                        <div class="contact-form__head">
+                            <h2>Tu consulta</h2>
+                            <p>Todos los campos son obligatorios, salvo el teléfono.</p>
+                        </div>
+                        <div class="form__row">
+                            <div class="input">
+                                <label for="nombre">Nombre</label>
+                                <input id="nombre" name="nombre" type="text" minlength="3" placeholder="Ej. Camila Pérez" required />
+                            </div>
+                            <div class="input">
+                                <label for="email">Correo electrónico</label>
+                                <input id="email" name="email" type="email" placeholder="ejemplo@correo.cl" required />
+                            </div>
+                        </div>
+                        <div class="form__row">
+                            <div class="input">
+                                <label for="motivo">Motivo de consulta</label>
+                                <select id="motivo" name="motivo" required>
+                                    <option value="">Selecciona un motivo</option>
+                                    <option>Quiero vender</option>
+                                    <option>Quiero arrendar</option>
+                                    <option>Quiero comprar</option>
+                                    <option>Cotizar prefabricada</option>
+                                    <option>Asesoría/tasación</option>
+                                </select>
+                            </div>
+                            <div class="input">
+                                <label for="telefono">Teléfono <small>(opcional)</small></label>
+                                <input id="telefono" name="telefono" type="tel" placeholder="+56 9 0000 0000" />
+                            </div>
                         </div>
                         <div class="input">
-                            <label for="email">Email</label>
-                            <input id="email" name="email" type="email" placeholder="tu@email.cl" required />
+                            <label for="mensaje">¿En qué te podemos ayudar?</label>
+                            <textarea id="mensaje" name="mensaje" rows="4" minlength="10" required placeholder="Si tienes una propiedad o un modelo en mente, incluye su código o nombre."></textarea>
                         </div>
-                    </div>
-
-                    <div class="form__row">
-                        <div class="input">
-                            <label for="telefono">Teléfono</label>
-                            <input id="telefono" name="telefono" type="tel" placeholder="+56 9 1234 5678" />
+                        <div class="form__actions">
+                            <button class="btn btn--primary" type="submit">Simular envío</button>
+                            <p id="legal" class="form__legal">El formulario solo valida el ejemplo en tu navegador.</p>
                         </div>
-                        <div class="input">
-                            <label for="motivo">Motivo</label>
-                            <select id="motivo" name="motivo" required>
-                                <option value="">Selecciona</option>
-                                <option>Quiero vender</option>
-                                <option>Quiero arrendar</option>
-                                <option>Quiero comprar</option>
-                                <option>Cotizar prefabricada</option>
-                                <option>Asesoría/tasación</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="input">
-                        <label for="mensaje">Mensaje</label>
-                        <textarea id="mensaje" name="mensaje" rows="5" minlength="10" required
-                            placeholder="Cuéntanos brevemente tu necesidad"></textarea>
-                    </div>
-
-                    <div class="form__actions">
-                        <button class="btn btn--primary" type="submit">Simular envío</button>
-                        <p id="legal" class="form__legal">El formulario valida los datos en el navegador. La consulta no se envía.</p>
                         <p id="contacto-estado" role="status"></p>
-                    </div>
-                </form>
+                    </form>
+                </div>
+                <section class="contact-questions" id="faq" aria-labelledby="t-faq">
+                    <header>
+                        <p class="eyebrow">Guía rápida</p>
+                        <h2 id="t-faq">Preguntas frecuentes</h2>
+                    </header>
+                    <dl class="contact-questions__list">
+                        <div><dt>¿Cómo se estima el precio de venta?</dt><dd>Se comparan propiedades similares y se revisan ubicación, superficie y estado. Una tasación profesional puede afinar la estimación.</dd></div>
+                        <div><dt>¿Qué documentos conviene reunir para vender?</dt><dd>Parte por los antecedentes de dominio y gravámenes. Los documentos que se necesitan dependen del inmueble y la operación.</dd></div>
+                        <div><dt>¿Cómo consulto por una visita?</dt><dd>En la ficha, el botón de visita completa el código en el formulario. Puedes agregar horarios que te acomoden. La demo no agenda visitas reales.</dd></div>
+                        <div><dt>¿Qué conviene indicar para cotizar una prefabricada?</dt><dd>Señala el modelo, la comuna del terreno y si el acceso permite la llegada de un camión. Así se puede separar el costo del modelo del traslado y el montaje.</dd></div>
+                    </dl>
+                </section>
             </div>
         </section>
 
@@ -275,9 +366,23 @@
             <a class="btn btn--primary" id="conocenos-link" href="#quienes-somos">Conócenos <span aria-hidden="true">→</span></a>
         </div>
     </section>
-    <a class="contact-float" id="contacto-flotante" href="#contacto" aria-label="Contactar al equipo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.9 7.9 0 0 1-8 7.5 9 9 0 0 1-3.1-.6L4 20l1.5-4.1A7.1 7.1 0 0 1 4 11.5 7.9 7.9 0 0 1 12 4a7.9 7.9 0 0 1 8 7.5Z"/><path d="M8 11.5h8"/></svg><span>Contacto</span>
-    </a>
+    <div class="help-widget" id="ayuda-flotante" data-whatsapp="">
+        <div class="help-panel" id="panel-ayuda" hidden role="region" aria-labelledby="ayuda-titulo">
+            <strong id="ayuda-titulo">¿En qué te podemos ayudar?</strong>
+            <p id="ayuda-descripcion">Puedes probar el flujo de contacto de la demo. No se enviarán tus datos.</p>
+            <a class="btn btn--primary" id="contacto-flotante" href="#contacto">Abrir formulario</a>
+        </div>
+        <button type="button" class="help-trigger" id="ayuda-abrir" aria-expanded="false" aria-controls="panel-ayuda">
+            <span class="help-prompt">¿Necesitas ayuda?</span>
+            <span class="help-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.9 11.8a8.9 8.9 0 0 1-13.1 7.8l-4.6 1.2 1.2-4.5a8.9 8.9 0 1 1 16.5-4.5Z"/>
+                    <path fill="currentColor" stroke="none" d="M8.5 7.2c.3-.1.7 0 .8.3l1 2.1c.1.3 0 .5-.2.7l-.6.7c.6 1.3 1.9 2.5 3.3 3.1l.7-.9c.2-.2.4-.3.6-.2l2 .9c.3.2.4.4.3.7-.2 1-.9 1.6-1.9 1.7-2.7.2-6.5-2.8-7.5-5.4-.6-1.4-.3-2.9 1.5-3.7Z"/>
+                </svg>
+                <span class="help-dot" aria-hidden="true"></span>
+            </span>
+        </button>
+    </div>
 
     <div class="compare-bar" id="barra-comparar" hidden>
         <span id="estado-comparar" role="status"></span>

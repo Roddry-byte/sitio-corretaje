@@ -19,7 +19,7 @@ RAIZ = Path(__file__).resolve().parent
 SQL_BUSQUEDA = (RAIZ / "db/buscar.sql").read_text(encoding="utf-8")
 ESTATICOS = {
     "/", "/index.html", "/styles.css", "/experiencia.css", "/umbral.css", "/prefab-lamina.css", "/app.js", "/propiedades.js", "/catalogo.js",
-    "/prefabricadas.js", "/utils.js", "/datos/propiedades-demo.json",
+    "/prefabricadas.js", "/portada.js", "/utils.js", "/datos/propiedades-demo.json",
 }
 
 
