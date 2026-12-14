@@ -47,213 +47,65 @@ const modelos = [
     },
 ];
 
+// Las vistas cenitales se generan a partir de la geometría referencial del modelo.
 const escala = 80;
 let laminaSecuencia = 0;
-const line = (x1, y1, x2, y2, cls) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
-const wall = ([x1, y1, x2, y2], cls) => line(x1 * escala, y1 * escala, x2 * escala, y2 * escala, cls);
-const rect = (x, y, w, h, tipo, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${tipo}"/>`;
-const at = (x, y, contenido, giro = 0) => `<g transform="translate(${x} ${y}) rotate(${giro})">${contenido}</g>`;
-const dot = (x, y, r, estilo) => `<circle cx="${x}" cy="${y}" r="${r}" class="${estilo}"/>`;
-const ellipse = (x,y,rx,ry,estilo) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" class="${estilo}"/>`;
-const trazos = (d, cls) => `<path d="${d}" class="${cls}"/>`;
-
-function cama(ancho) {
-    return [
-        rect(2, 3, ancho + 4, 160, 'pf-art-shadow', 4),
-        rect(0, 0, ancho + 4, 160, 'pf-art-wood', 4),
-        rect(3, 8, ancho - 2, 149, 'pf-art-linen', 5),
-        rect(0, 0, ancho + 4, 10, 'pf-art-joinery', 2),
-        ...(ancho > 90
-            ? [rect(11, 16, (ancho - 28) / 2, 25, 'pf-art-pillow', 5), rect(ancho / 2 + 3, 16, (ancho - 28) / 2, 25, 'pf-art-pillow', 5)]
-            : [rect(10, 16, ancho - 16, 25, 'pf-art-pillow', 5)]),
-        rect(3, 45, ancho - 2, 105, 'pf-art-fabric', 5),
-        rect(3, 45, ancho - 2, 15, 'pf-art-pillow', 2),
-        rect(3, 128, ancho - 2, 15, 'pf-art-throw', 1),
-        line(9, 66, ancho - 5, 66, 'pf-art-detail'),
-    ].join('');
-}
-
-const velador = () => rect(0, 0, 29, 31, 'pf-art-wood', 2) + dot(14.5, 15.5, 8, 'pf-art-linen') + dot(14.5, 15.5, 3, 'pf-art-artifact');
-const armario = h => rect(0, 0, 43, h, 'pf-art-joinery', 1) + line(22, 0, 22, h, 'pf-art-detail') + line(16, h*.47, 16, h*.55, 'pf-art-metal') + line(28, h*.47, 28, h*.55, 'pf-art-metal');
-const plantaMaceta = () => dot(0, 0, 13, 'pf-art-wood') + dot(0,0,9,'pf-art-leaf') + trazos('M-7 1Q-6 -8 5 -7Q9 2 -1 8M1 -6L-1 8','pf-art-plant-detail');
-
-function sofa(ancho) {
-    const k = (ancho - 23) / 3;
-    return rect(0, 0, ancho, 65, 'pf-art-fabric', 9)
-        + rect(7, 4, ancho - 14, 14, 'pf-art-pillow', 5)
-        + rect(4, 17, 11, 41, 'pf-art-pillow', 4)
-        + rect(ancho - 15, 17, 11, 41, 'pf-art-pillow', 4)
-        + [0,1,2].map(i=>rect(15 + i*k,19,k-3,36,'pf-art-pillow',5)).join('')
-        + at(22, 23, rect(0, 0, 18, 16, 'pf-art-throw', 3), -14)
-        + at(ancho - 41, 32, rect(0, 0, 16, 15, 'pf-art-throw', 3), 14);
-}
-
-function living(w) {
-    const ancho = w < 260 ? 142 : 174;
-    const tx = w < 260 ? 82 : w > 400 ? 305 : 220;
-    const ty = w < 260 ? 197 : w > 400 ? 75 : 115;
-    const sx = 16, sy = 19;
-    return at(sx,sy,rect(15,49,ancho-14,w<260?84:100,'pf-art-rug',5)
-        + line(18, 120, ancho - 5,120,'pf-art-detail')
-        + sofa(ancho)
-        + rect(43,82,64,34,'pf-art-wood',13)
-        + rect(55,91,16,10,'pf-art-joinery',1)
-        + dot(93,99,5,'pf-art-linen')
-        + at(ancho+19,17,plantaMaceta())
-        + rect(48,w < 260 ? 135 : 151,65,14,'pf-art-joinery',2)
-        + line(57,w < 260 ? 141 : 157,104,w < 260 ? 141 : 157,'pf-art-metal'))
-    + at(tx,ty,dining(w > 400 ? 4 : w < 260 ? 2 : 4));
-}
-
-function dining(cupos) {
-    const ancho = cupos === 2 ? 62 : 86, alto = 61;
-    return rect(-12,-12,ancho+24,alto+24,'pf-art-rug',5)
-        + (cupos === 2 ? [-12, ancho-3].map(x=>rect(x,22,16,21,'pf-art-chair',5)).join('')
-            : [5,52].map(x=>rect(x,-10,22,17,'pf-art-chair',4)+rect(x,54,22,17,'pf-art-chair',4)).join(''))
-        + rect(0,0,ancho,alto,'pf-art-wood',10)
-        + ellipse(ancho*.5,29,10,6,'pf-art-linen')
-        + line(6, 47, ancho-6,47,'pf-art-detail');
-}
-
-function meson(w, h) {
-    const ancho = Math.min(177, w - 31);
-    const largo = Math.min(132, h - 61);
-    return rect(0,0,ancho,44,'pf-art-counter',2)
-        + rect(ancho-44,44,44,largo-44,'pf-art-counter',2)
-        + line(47,0,47,44,'pf-art-detail') + line(ancho-44,44,ancho,44,'pf-art-detail')
-        + rect(14,10,37,23,'pf-art-metal-surface',3)
-        + rect(19,13,27,16,'pf-art-linen',4)
-        + trazos('M29 13V7q0-4 5-4h4','pf-art-metal')
-        + rect(ancho-82,8,40,27,'pf-art-dark',2)
-        + [0,1,2,3].map(k=>dot(ancho-72+(k%2)*17,16+Math.floor(k/2)*11,4,'pf-art-ring')).join('')
-        + rect(ancho-40,largo-42,36,36,'pf-art-linen',2)
-        + line(ancho-13,largo-38,ancho-13,largo-10,'pf-art-detail');
-}
-
-function banoChico(w,h,nombre) {
-    const ducha = rect(0,0,60,62,'pf-art-shower',2)
-        + line(2,2,58,60,'pf-art-faint') + line(58,2,2,60,'pf-art-faint')
-        + dot(30,31,6,'pf-art-metal-surface') + trazos('M2 60h29m29 0V20','pf-art-metal');
-    const wc = rect(5,0,24,14,'pf-art-linen',3)
-        + ellipse(17,29,15,20,'pf-art-linen') + ellipse(17,28,9,12,'pf-art-shower');
-    const lavamanos = rect(0,0,35,42,'pf-art-joinery',2) + ellipse(17.5,23,12,12,'pf-art-linen') + dot(17.5,9,2,'pf-art-artifact');
-    if (nombre === 'Baño 1') {
-        return at(w-71,h-74,ducha) + at(17,h-62,wc) + at(w-49,17,lavamanos);
-    }
-    if (nombre === 'Baño 2') {
-        return at(w-71,12,ducha) + at(w-61,h-63,wc) + at(16,h-53,lavamanos);
-    }
-    return at(13,13,ducha) + at(w-59,13,wc) + at(w-54,h-61,lavamanos);
-}
-
-function muebles(tipo, w, h, nombre) {
-    const dormir = tipo === 'doble' || tipo === 'individual';
-    if (dormir) {
-        const doble = tipo === 'doble';
-        const wCama = doble ? 117 : 75;
-        return at(18,17,rect(10,18,wCama+14,142,'pf-art-rug',5)+cama(wCama))
-            + at(25 + wCama,23,velador())
-            + at(w - 56,14,armario(91));
-    }
-    if (tipo === 'estar') return living(w);
-    if (tipo === 'cocina') return at(18,16,meson(w,h));
-    if (tipo === 'bano') return banoChico(w,h,nombre);
-    return '';
-}
-
-function ambiente([nombre, tipo, x, y, w, h], ids) {
-    const sx=x*escala, sy=y*escala, ancho=w*escala, alto=h*escala;
-    const tipoSuelo = /cocina|bano/.test(tipo) ? 'azulejo' : 'madera';
-    const paso = tipo === 'pasillo';
-    const labelY = paso ? alto / 2 + 5 : (tipo === 'bano' && nombre === 'Baño 1' ? 43 : alto - 25);
-    const labelX = tipo === 'doble' || tipo === 'individual' ? ancho*.43 : ancho*.5;
-    return `<g transform="translate(${sx} ${sy})">
-        <rect width="${ancho}" height="${alto}" class="pf-arq-suelo pf-arq-suelo--${tipo}"/>
-        <rect width="${ancho}" height="${alto}" fill="url(#${ids}-${tipoSuelo})"/>
-        <g aria-hidden="true">${muebles(tipo, ancho, alto, nombre)}</g>
-        <text x="${labelX}" y="${labelY}" text-anchor="middle" class="pf-arq-rotulo">${nombre}</text>
-    </g>`;
-}
-
-function puerta([x,y,eje,giro]) {
-    const largo = Math.abs(giro)*escala, signo=Math.sign(giro);
-    const abierta = eje === 'R' ? `0 ${signo*largo}` : `${signo*largo} 0`;
-    const cerrada = eje === 'R' ? `${largo} 0` : `0 ${largo}`;
-    const sentido = (eje === 'R' ? giro > 0 : giro < 0) ? 1 : 0;
-    return `<g transform="translate(${x*escala} ${y*escala})">
-        <path d="M${cerrada}A${largo} ${largo} 0 0 ${sentido} ${abierta}" class="pf-arq-giro"/>
-        <path d="M0 0L${abierta}" class="pf-arq-hoja"/>
-    </g>`;
-}
+const planosRender = {
+    'PF-36': 'planta-coigue-36.webp',
+    'PF-54': 'planta-roble-54.webp',
+    'PF-72': 'planta-arrayan-72.webp',
+};
 
 function planta(modelo) {
-    const [ancho, fondo] = modelo.medidas, w=ancho*escala, h=fondo*escala;
-    const [ini, fin] = modelo.acceso;
-    const ids = 'pf-lamina-' + (++laminaSecuencia);
-    const habit = modelo.ambientes.map(([nombre])=>nombre).join(', ');
-    const eje = (ini+fin)/2*escala;
-    const ext = [[0,fondo,0,0],[0,0,ancho,0],[ancho,0,ancho,fondo],[0,fondo,ini,fondo],[fin,fondo,ancho,fondo]];
-    const ventanas = modelo.ventanas.map(([x1,y1,x2,y2])=>{
-        const pp=[x1*escala,y1*escala,x2*escala,y2*escala];
-        return line(...pp,'pf-arq-ventana-marco')+line(...pp,'pf-arq-ventana-cristal')+line(...pp,'pf-arq-ventana-eje');
+    const [ancho, fondo] = modelo.medidas;
+    const w = ancho * escala, h = fondo * escala, margin = 28;
+    const id = 'pf-lamina-' + (++laminaSecuencia);
+    const habit = modelo.ambientes.map(([nombre]) => nombre).join(', ');
+    const q = -40;
+    const linea = (a,b,c,d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+    const punto = (x,y) => `<circle cx="${x}" cy="${y}" r="2.65"/>`;
+    const dim = (x,y,txt,rot = 0) => `<text text-anchor="middle" transform="translate(${x} ${y}) rotate(${rot})">${txt}</text>`;
+    const top = linea(0,q,w,q) + linea(0,q-7,0,-24) + linea(w,q-7,w,-24) + punto(0,q) + punto(w,q);
+    const left = linea(q,0,q,h) + linea(q-7,0,-24,0) + linea(q-7,h,-24,h) + punto(q,0) + punto(q,h);
+    const bottom = linea(0,h-q,w,h-q) + linea(0,h+24,0,h-q+7) + linea(w,h+24,w,h-q+7) + punto(0,h-q) + punto(w,h-q);
+    const right = linea(w-q,0,w-q,h) + linea(w+24,0,w-q+7,0) + linea(w+24,h,w-q+7,h)
+        + punto(w-q,0) + punto(w-q,h);
+    const giros = modelo.puertas.map(([x,y,eje,giro]) => {
+        const radio = Math.abs(giro) * escala;
+        const signo = Math.sign(giro);
+        const exterior = eje === 'R' ? `${radio} 0` : `0 ${radio}`;
+        const interior = eje === 'R' ? `0 ${signo*radio}` : `${signo*radio} 0`;
+        const sentido = (eje === 'R' ? giro > 0 : giro < 0) ? 1 : 0;
+        return `<path transform="translate(${x*escala} ${y*escala})" d="M${exterior} A${radio} ${radio} 0 0 ${sentido} ${interior}"/>`;
     }).join('');
-    const d = -26;
-    const cotas = [
-        line(0, d, w, d, 'pf-arq-cota'), line(0, d-9, 0, -8, 'pf-arq-cota'), line(w, d-9, w, -8, 'pf-arq-cota'),
-        line(d,0,d,h,'pf-arq-cota'), line(d-9,0,-8,0,'pf-arq-cota'), line(d-9,h,-8,h,'pf-arq-cota'),
-        ...[[0,d],[w,d],[d,0],[d,h]].map(([x,y])=>line(x-5,y+5,x+5,y-5,'pf-arq-cota-tick')),
-    ].join('');
-    return `<svg class="pf-dibujo pf-arq" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+108} ${h+192}" role="img" aria-labelledby="${ids}-titulo ${ids}-desc">
-        <title id="${ids}-titulo">Planta amoblada · ${modelo.nombre}</title>
-        <desc id="${ids}-desc">Distribución referencial con ${habit}. Medidas exteriores aproximadas: ${ancho} por ${fondo} metros. No apta para construcción.</desc>
-        <defs>
-            <pattern id="${ids}-madera" x="0" y="0" width="78" height="34" patternUnits="userSpaceOnUse">
-                <path d="M0 0h78M0 17h78M23 0v17M54 17v17" class="pf-arq-textura"/>
-                <path d="M5 8q13 2 22 1m13-3q11 3 20 1M8 27q12 2 25 0m26 2q9-2 16-1" class="pf-arq-veta"/>
-            </pattern>
-            <pattern id="${ids}-azulejo" x="3" y="2" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path d="M0 0h24v24" class="pf-arq-baldosa"/>
-            </pattern>
-        </defs>
-        <rect x="1" y="1" width="${w+106}" height="${h+190}" rx="5" class="pf-arq-lamina"/>
-        <text x="25" y="28" class="pf-arq-titular">DIAGRAMA DE DISTRIBUCIÓN</text>
-        <text x="${w+82}" y="28" text-anchor="end" class="pf-arq-titular">${modelo.codigo} / A-01</text>
-        ${line(25,39,w+83,39,'pf-arq-regla')}
-        <g transform="translate(66 81)">
-            <rect x="3" y="5" width="${w+7}" height="${h+8}" rx="3" class="pf-arq-huella"/>
-            ${modelo.ambientes.map(hab=>ambiente(hab,ids)).join('')}
-            ${ext.map(seg=>wall(seg,'pf-arq-muro-ext')).join('')}
-            ${modelo.muros.map(seg=>wall(seg,'pf-arq-muro-int')).join('')}
-            ${ext.map(seg=>wall(seg,'pf-arq-muro-centro-ext')).join('')}
-            ${modelo.muros.map(seg=>wall(seg,'pf-arq-muro-centro-int')).join('')}
-            ${ventanas}
-            ${modelo.puertas.map(puerta).join('')}
-            ${cotas}
-            <text x="${w/2}" y="-34" text-anchor="middle" class="pf-arq-medida">${ancho} m</text>
-            <text transform="translate(-34 ${h/2}) rotate(-90)" text-anchor="middle" class="pf-arq-medida">${fondo} m</text>
-            <path d="M${eje} ${h+12}l-5 7h10z" class="pf-arq-acceso"/>
-            <text x="${eje}" y="${h+37}" text-anchor="middle" class="pf-arq-titular">ACCESO</text>
+    return `<svg class="pf-dibujo pf-render-plan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w+132} ${h+172}" role="img" aria-labelledby="${id}-titulo ${id}-desc">
+        <title id="${id}-titulo">Planta amoblada · ${modelo.nombre}</title>
+        <desc id="${id}-desc">Render cenital referencial. Ambientes: ${habit}. Medidas exteriores aproximadas: ${ancho} por ${fondo} metros. No apta para construcción.</desc>
+        <rect x="1" y="1" width="${w+130}" height="${h+170}" rx="6" class="pf-render-hoja"/>
+        <text x="25" y="25" class="pf-render-encabezado">PLANTA AMOBLADA</text>
+        <text x="${w+107}" y="25" text-anchor="end" class="pf-render-encabezado">${modelo.codigo}</text>
+        <g transform="translate(67 89)">
+            <image href="./imagenes/${planosRender[modelo.codigo]}" x="${-margin}" y="${-margin}" width="${w+2*margin}" height="${h+2*margin}" preserveAspectRatio="none"/>
+            <g class="pf-render-giros" aria-hidden="true">${giros}</g>
+            <g class="pf-render-cotas" aria-hidden="true">
+                ${top}${left}${bottom}${right}
+                ${dim(w/2,q-8,`${ancho} m`)}${dim(q-9,h/2,`${fondo} m`,-90)}${dim(w/2,h-q+20,`${ancho} m`)}${dim(w-q+14,h/2,`${fondo} m`,-90)}
+            </g>
         </g>
-        ${line(25,h+135,w+83,h+135,'pf-arq-regla')}
-        <g transform="translate(25 ${h+153})">
-            ${rect(0,0,80,7,'pf-arq-barra-a')}${rect(80,0,80,7,'pf-arq-barra-b')}
-            <text x="0" y="24" class="pf-arq-pie">0</text><text x="80" y="24" text-anchor="middle" class="pf-arq-pie">1</text><text x="160" y="24" text-anchor="end" class="pf-arq-pie">2 m</text>
-        </g>
-        <text x="${w+82}" y="${h+164}" text-anchor="end" class="pf-arq-pie">ESCALA GRÁFICA REFERENCIAL</text>
     </svg>`;
 }
 
 // Renders conceptuales: los acabados, vanos y paisaje son solo referenciales.
 const fachadas = {
-    'PF-36': { archivo: 'prefab-coigue-36.webp', descripcion: 'Cabaña compacta revestida en madera con cubierta oscura a dos aguas.' },
-    'PF-54': { archivo: 'prefab-roble-54.webp', descripcion: 'Casa rectangular de una planta con fachada azul pizarra y entrada enmarcada en madera.' },
-    'PF-72': { archivo: 'prefab-arrayan-72.webp', descripcion: 'Casa familiar de una planta con acabado verde grisáceo, ventanal a la izquierda y acceso central.' },
+    'PF-36': { archivo: 'prefab-coigue-36-catalogo.webp', descripcion: 'Cabaña compacta de madera natural con techo a dos aguas y acceso cubierto.' },
+    'PF-54': { archivo: 'prefab-roble-54-catalogo.webp', descripcion: 'Casa de una planta con revestimiento horizontal verde salvia y entrada de madera.' },
+    'PF-72': { archivo: 'prefab-arrayan-72-catalogo.webp', descripcion: 'Casa familiar de una planta con fachada azul grisácea, cubierta oscura y porche de madera.' },
 };
 
 function exterior(modelo, miniatura = false) {
     const imagen = fachadas[modelo.codigo];
     return `<img class="pf-exterior" src="./imagenes/${imagen.archivo}" alt="Exterior referencial de ${modelo.nombre}. ${imagen.descripcion}"
-        width="1440" height="960" ${miniatura ? 'loading="lazy"' : ''} decoding="async" />`;
+        width="1440" height="1080" ${miniatura ? 'loading="lazy"' : ''} decoding="async" />`;
 }
 
 function resumen(modelo) {
