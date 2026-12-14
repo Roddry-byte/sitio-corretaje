@@ -1,8 +1,8 @@
 /* Selector and original furnished diagrams for the prefabricated models. */
 #modelos-prefabricados.prefab-grid {
     --pf-ink: var(--clr-text, #262128);
-    --pf-accent: var(--clr-accent, #b83340);
-    --pf-line: var(--line, #ebdedb);
+    --pf-accent: var(--clr-accent, #205c73);
+    --pf-line: var(--line, #d4e2e8);
     display: block;
     margin: 1.45rem 0 0;
     color: var(--pf-ink);

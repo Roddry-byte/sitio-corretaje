@@ -55,9 +55,12 @@
                     <h1>Encuentra un lugar para tu próxima etapa.</h1>
                     <p>Explora casas, departamentos y terrenos. Guarda los que te interesan y compáralos antes de decidir.</p>
                     <form id="busqueda-inicio" class="home-search" role="search" aria-label="Búsqueda rápida">
-                        <label class="sr-only" for="inicio-q">Comuna o código de propiedad</label>
-                        <input id="inicio-q" type="search" maxlength="120" placeholder="Ej. Concepción o AB-0007" />
-                        <button class="btn btn--primary" type="submit">Buscar</button>
+                        <label class="home-search__location" for="inicio-q">Comuna o código
+                            <input id="inicio-q" name="q" type="search" maxlength="120" placeholder="Ej. Concepción o AB-0007" />
+                        </label>
+                        <label for="inicio-operacion">Operación<select id="inicio-operacion" name="operacion"><option value="">Todas</option></select></label>
+                        <label for="inicio-tipo">Tipo de propiedad<select id="inicio-tipo" name="tipo"><option value="">Todos</option></select></label>
+                        <button class="btn btn--primary" type="submit">Buscar propiedades <span aria-hidden="true">→</span></button>
                     </form>
                     <div class="home-hero__actions">
                         <a href="#compra" class="text-link">Ver catálogo <span aria-hidden="true">→</span></a>
@@ -78,28 +81,44 @@
                         <a href="#compra" class="text-link">Ver todo el catálogo <span aria-hidden="true">→</span></a>
                     </div>
 
-                    <!-- Contenedor dinámico para propiedades destacadas -->
-                    <div class="cards" id="propiedades-destacadas">
-                        <!-- Las propiedades se cargan dinámicamente aquí -->
+                    <p class="featured-note">Selección del catálogo, ajustada con los favoritos y las visitas de los últimos 30 días de este navegador.</p>
+                    <div class="featured-carousel" id="carrusel-destacadas" role="region" aria-roledescription="carrusel" aria-label="Propiedades destacadas">
+                        <div class="featured-actions" id="destacadas-controles" hidden>
+                            <button type="button" class="btn btn--outline" data-destacadas="pausa" aria-pressed="false">Pausar rotación</button>
+                            <div class="featured-arrows">
+                                <button type="button" class="btn btn--outline" data-destacadas="anterior" aria-label="Destacada anterior" aria-controls="propiedades-destacadas">←</button>
+                                <button type="button" class="btn btn--outline" data-destacadas="siguiente" aria-label="Siguiente destacada" aria-controls="propiedades-destacadas">→</button>
+                            </div>
+                        </div>
+                        <div class="cards" id="propiedades-destacadas" tabindex="0" aria-label="Desplazar propiedades destacadas"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- FAQ -->
-            <div class="faq" id="faq" aria-labelledby="t-faq">
+            <section class="home-services" aria-labelledby="servicios-titulo">
                 <div class="container">
-                    <h2 id="t-faq">Preguntas frecuentes</h2>
-                    <details class="faq__item">
-                        <summary>¿Cómo calculan el precio de venta?</summary>
-                        <p>En una venta real se revisan propiedades comparables, ubicación, estado del inmueble y, cuando corresponde, una tasación profesional. Los valores de este catálogo son ficticios.</p>
-                    </details>
-
-                    <details class="faq__item">
-                        <summary>¿Qué documentos necesito para vender?</summary>
-                        <p>Como punto de partida, reúne los antecedentes de dominio y gravámenes. Los documentos que correspondan se revisan según el inmueble y la operación.</p>
-                    </details>
+                    <header class="services-intro"><p class="eyebrow">Cómo te acompañamos</p><h2 id="servicios-titulo">Nuestros servicios</h2>
+                    <p>Desde encontrar una propiedad hasta preparar tu siguiente paso.</p></header>
+                    <div class="service-grid">
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23 24 8l17 15M12 21v18h24V21M21 39V28h7v11"/></svg>
+                            <h3>Compra y venta</h3><p>Revisa opciones de compra o consulta por la venta de tu propiedad.</p>
+                            <a class="text-link" href="#compra" data-buscar-operacion="Venta">Ver propiedades en venta <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="17" r="8"/><path d="M25 23 9 39v-7l5-5h5v-5l4-4m9-3h.01"/></svg>
+                            <h3>Arriendos</h3><p>Compara precios mensuales, ubicaciones y características.</p>
+                            <a class="text-link" href="#compra" data-buscar-operacion="Arriendo">Ver opciones de arriendo <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 24 24 10l17 14M11 23v15h26V23M24 11v27M11 29h26M5 38h38"/></svg>
+                            <h3>Casas prefabricadas</h3><p>Explora plantas amobladas y revisa qué incluye cada modelo.</p>
+                            <a class="text-link" href="#construccion">Explorar modelos <span aria-hidden="true">→</span></a>
+                        </article>
+                        <article><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7h17l6 6v27H13zM30 7v7h6M19 21h11m-11 6h11m-11 6h7"/></svg>
+                            <h3>Orientación para comprar</h3><p>Entiende qué consultar sobre crédito, subsidios y documentación.</p>
+                            <a class="text-link" href="#financiamiento">Ver guía de financiamiento <span aria-hidden="true">→</span></a>
+                        </article>
+                    </div>
                 </div>
-            </div>
+            </section>
         </section>
 
         <!-- ===== SECCIÓN QUIÉNES SOMOS ===== -->
@@ -255,6 +274,20 @@
                     </div>
                 </form>
             </div>
+            <div class="contact-questions" id="faq" aria-labelledby="t-faq">
+                <div class="container">
+                    <h2 id="t-faq">Antes de escribirnos</h2>
+                    <details class="faq__item">
+                        <summary>¿Cómo calculan el precio de venta?</summary>
+                        <p>En una venta real se revisan propiedades comparables, ubicación, estado del inmueble y, cuando corresponde, una tasación profesional. Los valores de este catálogo son ficticios.</p>
+                    </details>
+
+                    <details class="faq__item">
+                        <summary>¿Qué documentos necesito para vender?</summary>
+                        <p>Como punto de partida, reúne los antecedentes de dominio y gravámenes. Los documentos que correspondan se revisan según el inmueble y la operación.</p>
+                    </details>
+                </div>
+            </div>
         </section>
 
         <!-- Sección detalle de propiedad -->
@@ -275,9 +308,23 @@
             <a class="btn btn--primary" id="conocenos-link" href="#quienes-somos">Conócenos <span aria-hidden="true">→</span></a>
         </div>
     </section>
-    <a class="contact-float" id="contacto-flotante" href="#contacto" aria-label="Contactar al equipo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.9 7.9 0 0 1-8 7.5 9 9 0 0 1-3.1-.6L4 20l1.5-4.1A7.1 7.1 0 0 1 4 11.5 7.9 7.9 0 0 1 12 4a7.9 7.9 0 0 1 8 7.5Z"/><path d="M8 11.5h8"/></svg><span>Contacto</span>
-    </a>
+    <div class="help-widget" id="ayuda-flotante" data-whatsapp="">
+        <div class="help-panel" id="panel-ayuda" hidden role="region" aria-labelledby="ayuda-titulo">
+            <strong id="ayuda-titulo">¿En qué te podemos ayudar?</strong>
+            <p id="ayuda-descripcion">Puedes probar el flujo de contacto de la demo. No se enviarán tus datos.</p>
+            <a class="btn btn--primary" id="contacto-flotante" href="#contacto">Abrir formulario</a>
+        </div>
+        <button type="button" class="help-trigger" id="ayuda-abrir" aria-expanded="false" aria-controls="panel-ayuda">
+            <span class="help-prompt">¿Necesitas ayuda?</span>
+            <span class="help-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.9 11.8a8.9 8.9 0 0 1-13.1 7.8l-4.6 1.2 1.2-4.5a8.9 8.9 0 1 1 16.5-4.5Z"/>
+                    <path fill="currentColor" stroke="none" d="M8.5 7.2c.3-.1.7 0 .8.3l1 2.1c.1.3 0 .5-.2.7l-.6.7c.6 1.3 1.9 2.5 3.3 3.1l.7-.9c.2-.2.4-.3.6-.2l2 .9c.3.2.4.4.3.7-.2 1-.9 1.6-1.9 1.7-2.7.2-6.5-2.8-7.5-5.4-.6-1.4-.3-2.9 1.5-3.7Z"/>
+                </svg>
+                <span class="help-dot" aria-hidden="true"></span>
+            </span>
+        </button>
+    </div>
 
     <div class="compare-bar" id="barra-comparar" hidden>
         <span id="estado-comparar" role="status"></span>

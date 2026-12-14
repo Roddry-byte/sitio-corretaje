@@ -207,11 +207,9 @@ RENDERIZADO DE PROPIEDADES
 /**
  * Renderizar propiedades destacadas en la sección de inicio
  */
-export function renderPropiedadesDestacadas(catalogo, initSlider) {
+export function renderPropiedadesDestacadas(destacadas, initSlider) {
     const container = document.getElementById("propiedades-destacadas");
     if (!container) return;
-
-    const destacadas = catalogo.filter(propiedad => propiedad.destacada).slice(0, 3);
 
     if (!destacadas.length) {
         container.innerHTML = `<p style="text-align:center;color:#6b7280">No hay propiedades destacadas disponibles.</p>`;
