@@ -324,7 +324,9 @@ body:has(.compare-bar:not([hidden])) .help-widget { bottom: max(4.75rem, calc(en
 .team-profile__info h2 { font: 500 clamp(1.9rem, 4vw, 3.15rem)/1.03 var(--serif); letter-spacing: -.025em; margin: 0; }
 .team-profile__role { font-weight: 700; color: var(--umbral-accent-dark); }
 .team-profile__info p { margin: 0; max-width: 50ch; }
-.team-profile__info a { margin-top: .5rem; }
+.team-contact { display: grid; gap: .55rem; width: min(100%, 23rem); margin: .45rem 0 0; padding: .75rem 1rem; border-left: 3px solid var(--umbral-accent); background: var(--tint); border-radius: 5px; }
+.team-contact dt { font-size: .78rem; color: var(--clr-text-light); font-weight: 700; }
+.team-contact dd { margin: 0; overflow-wrap: anywhere; font-size: .94rem; color: var(--clr-primary); }
 .team-steps { margin-top: clamp(1.8rem, 4vw, 3rem); }
 .team-steps > h2 { font: 500 clamp(1.65rem, 3vw, 2.35rem)/1.1 var(--serif); }
 .team-steps .team-grid { margin-block: .85rem 1.15rem; }

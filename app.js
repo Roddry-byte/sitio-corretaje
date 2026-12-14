@@ -140,14 +140,7 @@ const showSection = (sectionId) => {
         delete float.dataset.propiedad;
         delete float.dataset.operacion;
     }
-    const equipo = sectionId === 'quienes-somos';
-    $('#t-conocenos').textContent = equipo ? '¿En qué te podemos orientar?' : 'Conoce a quienes te acompañan.';
-    $('#conocenos-texto').textContent = equipo
-        ? 'Cuéntanos si estás buscando, vendiendo o evaluando un modelo prefabricado.'
-        : 'Descubre cómo organizamos la búsqueda, las visitas y la revisión de antecedentes.';
-    const llamada = $('#conocenos-link');
-    llamada.href = equipo ? '#contacto' : '#quienes-somos';
-    llamada.firstChild.textContent = equipo ? 'Hablemos ' : 'Conócenos ';
+    $('.meet-banner').hidden = sectionId === 'quienes-somos';
 
     document.querySelectorAll('main > section').forEach(sec => sec.classList.remove('active'));
     target.classList.add('active');
@@ -643,10 +636,6 @@ async function mostrarRuta() {
 
 function prepararConsulta(enlace) {
     const mensaje = $('#mensaje');
-    if (enlace.dataset.equipo) {
-        $('#motivo').value = 'Asesoría/tasación';
-        mensaje.value = 'Hola, ' + enlace.dataset.equipo + '. Quisiera consultar sobre ';
-    }
     if (enlace.dataset.modelo) {
         $('#motivo').value = 'Cotizar prefabricada';
         mensaje.value = `Me interesa cotizar el modelo ${enlace.dataset.modelo}.`;
@@ -669,7 +658,7 @@ document.addEventListener('click', async evento => {
     if (enlace && seccionesPublicas.has(enlace.hash.slice(1))) {
         evento.preventDefault();
         if (enlace.hash === '#contacto') prepararConsulta(enlace);
-        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad || enlace.dataset.equipo;
+        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad;
         abrirSeccion(enlace.hash.slice(1));
         const destino = document.getElementById(enlace.hash.slice(1));
         const titulo = destino.querySelector('h1, h2');
