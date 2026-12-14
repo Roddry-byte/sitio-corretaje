@@ -4,11 +4,13 @@ function textoSeguro(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, signo => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[signo]);
 }
 
+const esFotoDelCatalogo = ruta => /^\.\/imagenes\/[\p{L}\d _.-]+\.(?:jpe?g|png|webp)$/iu.test(ruta);
+
 function propiedadParaHtml(propiedad) {
     const p = { ...propiedad };
     for (const campo of ['id', 'titulo', 'operacion', 'tipo', 'comuna', 'descripcion']) p[campo] = textoSeguro(p[campo]);
     p.detalles = (p.detalles ?? []).map(textoSeguro);
-    p.imagenes = (p.imagenes ?? []).filter(ruta => /^\.\/imagenes\/[\p{L}\d _.-]+\.(?:jpe?g|png|webp)$/iu.test(ruta)).map(textoSeguro);
+    p.imagenes = (p.imagenes ?? []).filter(esFotoDelCatalogo).map(textoSeguro);
     if (!p.imagenes.length) p.imagenes = ['./imagenes/fondo1.jpeg'];
     return p;
 }
@@ -71,20 +73,21 @@ function relacionadaTemplate(propiedad) {
 /**
  * Plantilla principal para tarjetas de propiedades en el listado
  */
-export function cardTemplate(propiedad) {
+export function cardTemplate(propiedad, { soloPortada = false } = {}) {
     const p = propiedadParaHtml(propiedad);
-    const imgs = p.imagenes
+    const fotos = soloPortada ? p.imagenes.slice(0, 1) : p.imagenes;
+    const imgs = fotos
         .map((src) => `<img src="${src}" alt="${p.titulo}" loading="lazy" />`)
         .join("");
 
     return `
     <article class="card property" data-id="${p.id}">
         
-        <div class="property__media slider" data-count="${p.imagenes.length}">
+        <div class="property__media slider" data-count="${fotos.length}">
             <div class="slides">
                 ${imgs}
             </div>
-            ${p.imagenes.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
+            ${fotos.length > 1 ? '<button class="prev" type="button" aria-label="Foto anterior">‹</button><button class="next" type="button" aria-label="Foto siguiente">›</button>' : ''}
             <span class="badge">${p.operacion}</span>
         </div>
 
@@ -207,6 +210,20 @@ RENDERIZADO DE PROPIEDADES
 /**
  * Renderizar propiedades destacadas en la sección de inicio
  */
+export function renderPropiedadPortada(propiedades) {
+    const bloque = document.getElementById('propiedad-portada');
+    const tieneFoto = p => p.tipo === 'Casa' && p.imagenes?.some(esFotoDelCatalogo);
+    const casa = propiedades.find(p => p.id === 'AB-0002' && tieneFoto(p)) ?? propiedades.find(tieneFoto);
+    if (!casa || !bloque) return;
+    const foto = bloque.querySelector('img');
+    foto.src = casa.imagenes.find(esFotoDelCatalogo);
+    bloque.querySelector('a').href = '#propiedad=' + encodeURIComponent(casa.id);
+    bloque.querySelector('.hero-property__meta').textContent = casa.operacion + ' · ' + casa.comuna;
+    bloque.querySelector('.hero-property__title').textContent = casa.titulo;
+    bloque.querySelector('.hero-property__price').textContent = formatearUF(casa.precio) + (casa.operacion === 'Arriendo' ? ' / mes' : '');
+    bloque.hidden = false;
+}
+
 export function renderPropiedadesDestacadas(destacadas, initSlider) {
     const container = document.getElementById("propiedades-destacadas");
     if (!container) return;
@@ -216,7 +233,7 @@ export function renderPropiedadesDestacadas(destacadas, initSlider) {
         return;
     }
 
-    container.innerHTML = destacadas.map(cardTemplate).join("");
+    container.innerHTML = destacadas.map(propiedad => cardTemplate(propiedad, { soloPortada: true })).join("");
 
     // Inicializar sliders de las tarjetas
     container.querySelectorAll(".slider").forEach(slider => initSlider(slider));

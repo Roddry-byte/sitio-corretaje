@@ -55,64 +55,128 @@ export function elegirDestacadas(propiedades, esFavorito, maximo = 6) {
 
 export function iniciarCarruselDestacadas() {
     const bloque = document.querySelector('#carrusel-destacadas');
+    const vista = bloque.querySelector('.featured-viewport');
     const pista = bloque.querySelector('#propiedades-destacadas');
-    const controles = bloque.querySelector('#destacadas-controles');
-    const pausa = bloque.querySelector('[data-destacadas="pausa"]');
+    const anterior = bloque.querySelector('[data-destacadas="anterior"]');
+    const siguiente = bloque.querySelector('[data-destacadas="siguiente"]');
     const movimiento = matchMedia('(prefers-reduced-motion: reduce)');
-    let pausado = movimiento.matches;
+    const tarjetas = [...pista.querySelectorAll('.property')];
+    if (!tarjetas.length) return;
+
+    let columnas = 0;
+    let paso = 0;
+    let bucle = false;
+    let preparada = false;
     let visible = false;
-    let sobre = false;
-    let foco = false;
-    let tiempo;
+    let puntero;
+    let evitarClic = false;
+
+    let pausado = false;
+    let fin;
     let esperaManual = 0;
-    const hayRecorrido = () => pista.scrollWidth - pista.clientWidth > 4;
 
-    function mover(direccion) {
-        const tarjetas = [...pista.querySelectorAll('.property')];
-        if (tarjetas.length < 2 || !hayRecorrido()) return;
-        const maximo = pista.scrollWidth - pista.clientWidth;
-        const distancia = tarjetas[1].offsetLeft - tarjetas[0].offsetLeft;
-        const actual = pista.scrollLeft;
-        let destino;
-        if (direccion > 0 && actual >= maximo - 4) destino = 0;
-        else if (direccion < 0 && actual <= 4) destino = maximo;
-        else destino = Math.min(maximo, Math.max(0, Math.round(actual / distancia + direccion) * distancia));
-        pista.scrollTo({ left: destino, behavior: movimiento.matches ? 'instant' : 'smooth' });
+    function posicionar(posicion) {
+        pista.style.transform = 'translate3d(' + -posicion * paso + 'px,0,0)';
     }
 
-    function refrescar() {
-        controles.hidden = !hayRecorrido();
-        pausa.setAttribute('aria-pressed', String(pausado));
-        pausa.textContent = pausado ? 'Reanudar rotación' : 'Pausar rotación';
-        clearInterval(tiempo);
-        if (!controles.hidden && !pausado && visible && !sobre && !foco && !document.hidden) {
-            tiempo = setInterval(() => {
-                if (Date.now() >= esperaManual) mover(1);
-            }, 5500);
+    function actualizarAcceso() {
+        const desde = bucle ? 1 : 0;
+        [...pista.children].forEach((tarjeta, i) => {
+            const oculta = i < desde || i >= desde + columnas;
+            if (oculta && tarjeta.contains(document.activeElement)) pista.focus({ preventScroll: true });
+            tarjeta.inert = oculta;
+        });
+    }
+
+    function mover(direccion, manual = false) {
+        if (!bucle || fin) return;
+        if (manual) esperaManual = Date.now() + 11000;
+        const terminar = () => {
+            clearTimeout(fin);
+            fin = undefined;
+            pista.style.transition = 'none';
+            if (direccion === 1) pista.append(pista.firstElementChild);
+            else pista.prepend(pista.lastElementChild);
+            posicionar(1);
+            actualizarAcceso();
+        };
+        if (movimiento.matches || tarjetas.length === 2) {
+            terminar();
+            return;
         }
+        // Los mismos nodos se reciclan fuera del área visible: no hay copias ni salto al empezar otra vuelta.
+        pista.style.transition = 'transform 400ms cubic-bezier(.23,.65,.34,1)';
+        posicionar(1 + direccion);
+        fin = setTimeout(terminar, 430);
     }
 
-    bloque.querySelector('[data-destacadas="anterior"]').addEventListener('click', () => mover(-1));
-    bloque.querySelector('[data-destacadas="siguiente"]').addEventListener('click', () => mover(1));
-    pausa.addEventListener('click', () => { pausado = !pausado; refrescar(); });
-    bloque.addEventListener('mouseenter', () => { sobre = true; refrescar(); });
-    bloque.addEventListener('mouseleave', () => { sobre = false; refrescar(); });
-    bloque.addEventListener('focusin', () => { foco = true; refrescar(); });
-    bloque.addEventListener('focusout', evento => {
-        foco = !!evento.relatedTarget && bloque.contains(evento.relatedTarget);
-        refrescar();
-    });
-    pista.addEventListener('pointerdown', () => { esperaManual = Date.now() + 11000; });
+    function ajustar() {
+        if (!vista.clientWidth) return;
+        const preferidas = Number(getComputedStyle(pista).getPropertyValue('--featured-columns')) || 1;
+        const visibles = tarjetas.length > preferidas ? Math.min(preferidas, Math.max(1, tarjetas.length - 2)) : preferidas;
+        pista.style.setProperty('--featured-shown', visibles);
+        if (fin) { requestAnimationFrame(ajustar); return; }
+        columnas = visibles;
+        paso = tarjetas.length > 1 ? tarjetas[1].getBoundingClientRect().width + parseFloat(getComputedStyle(pista).columnGap) : 0;
+        bucle = tarjetas.length > columnas;
+        if (bucle && !preparada) {
+            pista.prepend(pista.lastElementChild);
+            preparada = true;
+        } else if (!bucle && preparada) {
+            pista.append(...tarjetas);
+            preparada = false;
+        }
+        pista.style.transition = 'none';
+        posicionar(bucle ? 1 : 0);
+        anterior.hidden = siguiente.hidden = !bucle;
+        actualizarAcceso();
+    }
+
+    anterior.addEventListener('click', () => mover(-1, true));
+    siguiente.addEventListener('click', () => mover(1, true));
     pista.addEventListener('keydown', evento => {
-        if (evento.target !== pista || !['ArrowLeft', 'ArrowRight'].includes(evento.key)) return;
+        if (evento.target !== pista) return;
+        if (evento.code === 'Space' && bucle) {
+            evento.preventDefault();
+            pausado = !pausado;
+            return;
+        }
+        if (!['ArrowLeft', 'ArrowRight'].includes(evento.key)) return;
         evento.preventDefault();
-        mover(evento.key === 'ArrowRight' ? 1 : -1);
+        mover(evento.key === 'ArrowRight' ? 1 : -1, true);
     });
-    movimiento.addEventListener('change', evento => { pausado = evento.matches; refrescar(); });
-    document.addEventListener('visibilitychange', refrescar);
-    new IntersectionObserver(([entrada]) => { visible = entrada.isIntersecting; refrescar(); }, { threshold: .25 }).observe(pista);
-    new ResizeObserver(refrescar).observe(pista);
-    refrescar();
+    vista.addEventListener('pointerdown', evento => {
+        if (!evento.isPrimary || evento.button !== 0) return;
+        puntero = { x: evento.clientX, y: evento.clientY, id: evento.pointerId };
+        esperaManual = Date.now() + 11000;
+        evitarClic = false;
+    });
+    vista.addEventListener('pointerup', evento => {
+        if (puntero?.id !== evento.pointerId) return;
+        const x = evento.clientX - puntero.x;
+        const y = evento.clientY - puntero.y;
+        if (bucle && Math.abs(x) > 32 && Math.abs(x) > Math.abs(y) * 1.2) {
+            evitarClic = true;
+            mover(x < 0 ? 1 : -1, true);
+        }
+        puntero = undefined;
+    });
+    vista.addEventListener('pointercancel', () => { puntero = undefined; });
+    vista.addEventListener('dragstart', evento => evento.preventDefault());
+    vista.addEventListener('click', evento => {
+        if (evitarClic && evento.detail) {
+            evento.preventDefault();
+            evento.stopImmediatePropagation();
+        }
+        evitarClic = false;
+    }, true);
+    new IntersectionObserver(([entrada]) => { visible = entrada.isIntersecting; }, { threshold: .25 }).observe(vista);
+    new ResizeObserver(ajustar).observe(vista);
+    setInterval(() => {
+        if (visible && !document.hidden && !movimiento.matches && !pausado && !bloque.matches(':hover, :focus-within')
+            && Date.now() >= esperaManual) mover(1);
+    }, 5500);
+    ajustar();
 }
 
 export function iniciarAyudaFlotante() {

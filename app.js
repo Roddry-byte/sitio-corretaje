@@ -1,6 +1,6 @@
 import { elegirDestacadas, iniciarAyudaFlotante, iniciarCarruselDestacadas, registrarVisitaDestacada } from './portada.js';
 import { $, formatearUF, validateEmail } from './utils.js';
-import { cardTemplate, detalleTemplate, renderPropiedadesDestacadas } from './propiedades.js';
+import { cardTemplate, detalleTemplate, renderPropiedadPortada, renderPropiedadesDestacadas } from './propiedades.js';
 import { buscarPropiedades } from './catalogo.js';
 import { renderPrefabricadas } from './prefabricadas.js';
 
@@ -643,6 +643,10 @@ async function mostrarRuta() {
 
 function prepararConsulta(enlace) {
     const mensaje = $('#mensaje');
+    if (enlace.dataset.equipo) {
+        $('#motivo').value = 'Asesoría/tasación';
+        mensaje.value = 'Hola, ' + enlace.dataset.equipo + '. Quisiera consultar sobre ';
+    }
     if (enlace.dataset.modelo) {
         $('#motivo').value = 'Cotizar prefabricada';
         mensaje.value = `Me interesa cotizar el modelo ${enlace.dataset.modelo}.`;
@@ -665,7 +669,7 @@ document.addEventListener('click', async evento => {
     if (enlace && seccionesPublicas.has(enlace.hash.slice(1))) {
         evento.preventDefault();
         if (enlace.hash === '#contacto') prepararConsulta(enlace);
-        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad;
+        const desdeFicha = enlace.dataset.modelo || enlace.dataset.propiedad || enlace.dataset.equipo;
         abrirSeccion(enlace.hash.slice(1));
         const destino = document.getElementById(enlace.hash.slice(1));
         const titulo = destino.querySelector('h1, h2');
@@ -836,6 +840,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const inicial = buscarPropiedades();
     destacadosListos = inicial.then(({ propiedades }) => {
         for (const p of propiedades) catalogo.set(p.id, p);
+        renderPropiedadPortada(propiedades);
         renderPropiedadesDestacadas(elegirDestacadas(propiedades, esFavorito), initSlider);
         iniciarCarruselDestacadas();
         initLightbox($('#propiedades-destacadas'));

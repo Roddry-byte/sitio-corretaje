@@ -1,6 +1,6 @@
 /* Selector and original furnished diagrams for the prefabricated models. */
 #modelos-prefabricados.prefab-grid {
-    --pf-ink: var(--clr-text, #262128);
+    --pf-ink: var(--clr-text, #183243);
     --pf-accent: var(--clr-accent, #205c73);
     --pf-line: var(--line, #d4e2e8);
     display: block;
@@ -14,32 +14,32 @@
 .pf-presentacion {
     display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(280px, .82fr); gap: 0;
     background: #fff; border: 1px solid var(--pf-line); border-radius: 14px; overflow: hidden;
-    box-shadow: 0 12px 36px #4d282610;
+    box-shadow: 0 12px 36px #173b4b12;
 }
-.pf-lamina { display: grid; justify-items: center; align-content: center; align-self: stretch; margin: 0; padding: clamp(.8rem, 3vw, 2rem); background: #f7f2ea; }
-.pf-lamina__encabezado { display: flex; justify-content: space-between; gap: .5rem; width: 100%; padding-bottom: .6rem; margin-bottom: .5rem; border-bottom: 1px solid #e5dacf; color: #5e4441; font-weight: 750; font-size: .72rem; letter-spacing: .09em; }
-.pf-lamina figcaption { text-align: center; font-size: .78rem; color: #5e4843; }
+.pf-lamina { display: grid; justify-items: center; align-content: center; align-self: stretch; margin: 0; padding: clamp(.8rem, 3vw, 2rem); background: #ecf5f8; }
+.pf-lamina__encabezado { display: flex; justify-content: space-between; gap: .5rem; width: 100%; padding-bottom: .6rem; margin-bottom: .5rem; border-bottom: 1px solid #c8dde6; color: #315568; font-weight: 750; font-size: .72rem; letter-spacing: .09em; }
+.pf-lamina figcaption { text-align: center; font-size: .78rem; color: #4a6270; }
 .pf-ampliar { margin-top: .7rem; }
 .pf-dibujo { display: block; width: min(100%, 530px); height: auto; margin-inline: auto; }
-.pf-suelo { fill: #e8d1b7; }
-.pf-suelo--estar { fill: #ead9c5; }
-.pf-suelo--pasillo { fill: #e7dcca; }
-.pf-suelo--cocina { fill: #e5e0d3; }
-.pf-suelo--bano { fill: #dce4dd; }
-.pf-muebles { stroke: #705b52; stroke-width: .85; }
-.pf-muro { stroke: #433631; stroke-width: 5; stroke-linecap: square; }
-.pf-ventana-borde { stroke: #35484b; stroke-width: 6.2; stroke-linecap: butt; }
-.pf-ventana-vidrio { stroke: #b9d8d6; stroke-width: 3; stroke-linecap: butt; }
-.pf-puerta { fill: none; stroke: #986f5c; stroke-width: 1.4; }
-.pf-rotulo { fill: #3c2f2c; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; }
-.pf-cota { stroke: #a0887d; stroke-width: 1.2; }
-.pf-cota-texto { fill: #674d45; font-size: 12px; font-family: system-ui, sans-serif; font-weight: 650; }
+.pf-suelo { fill: #dae8ee; }
+.pf-suelo--estar { fill: #dcebf1; }
+.pf-suelo--pasillo { fill: #d6e5ec; }
+.pf-suelo--cocina { fill: #e6eff3; }
+.pf-suelo--bano { fill: #d7e6ec; }
+.pf-muebles { stroke: #4b6979; stroke-width: .85; }
+.pf-muro { stroke: #284854; stroke-width: 5; stroke-linecap: square; }
+.pf-ventana-borde { stroke: #355866; stroke-width: 6.2; stroke-linecap: butt; }
+.pf-ventana-vidrio { stroke: #b9dce7; stroke-width: 3; stroke-linecap: butt; }
+.pf-puerta { fill: none; stroke: #517d90; stroke-width: 1.4; }
+.pf-rotulo { fill: #183243; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; }
+.pf-cota { stroke: #728f9e; stroke-width: 1.2; }
+.pf-cota-texto { fill: #3b5e71; font-size: 12px; font-family: system-ui, sans-serif; font-weight: 650; }
 .pf-ficha { display: grid; align-content: center; gap: 1rem; padding: clamp(1rem, 3vw, 2.2rem); min-width: 0; }
 .pf-ficha h2 { margin: .18rem 0 .4rem; color: var(--pf-ink); font-size: clamp(1.6rem, 3vw, 2.4rem); }
 .pf-formato { color: var(--pf-accent); font-size: .81rem; letter-spacing: .09em; font-weight: 750; text-transform: uppercase; }
 .pf-ficha__datos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
-.pf-ficha__datos div { background: #fbefeb; border-radius: 6px; padding: .55rem .65rem; }
-.pf-ficha__datos dt, .pf-ficha__alcance dt { font-size: .78rem; font-weight: 700; color: #614845; }
+.pf-ficha__datos div { background: #e7f1f5; border-radius: 6px; padding: .55rem .65rem; }
+.pf-ficha__datos dt, .pf-ficha__alcance dt { font-size: .78rem; font-weight: 700; color: #3b5e71; }
 .pf-ficha__datos dd, .pf-ficha__alcance dd { margin: 0; color: var(--pf-ink); }
 .pf-ficha__datos dd { font-weight: 730; }
 .pf-ficha__alcance { display: grid; gap: .4rem; font-size: .9rem; }
@@ -47,8 +47,8 @@
 .pf-ficha__cotizar strong, .pf-ficha__cotizar span { display: block; }
 .pf-ficha__cotizar span { font-size: .78rem; }
 .pf-ficha__cotizar strong { color: var(--pf-ink); font-size: 1.35rem; line-height: 1.15; }
-.pf-dialog { position: fixed; inset: 0; margin: auto; max-height: 90dvh; width: min(calc(100% - 1.3rem), 49rem); padding: clamp(.75rem, 2vw, 1.4rem); color: var(--pf-ink); background: #f7f2ea; border: 1px solid var(--pf-line); border-radius: 12px; }
-.pf-dialog::backdrop { background: #281722a0; }
+.pf-dialog { position: fixed; inset: 0; margin: auto; max-height: 90dvh; width: min(calc(100% - 1.3rem), 49rem); padding: clamp(.75rem, 2vw, 1.4rem); color: var(--pf-ink); background: #ecf5f8; border: 1px solid var(--pf-line); border-radius: 12px; }
+.pf-dialog::backdrop { background: #162f40a0; }
 .pf-dialog header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .pf-dialog h2 { margin: 0; font-size: clamp(1.1rem,3vw,1.5rem); }
 .pf-dialog .pf-dibujo { width: min(100%, 690px, 85dvh); }
@@ -57,3 +57,26 @@
     .pf-lamina { padding-inline: .65rem; }
     .pf-selector select { width: 100%; }
 }
+
+/* El catálogo de modelos y la lámina comparten los tonos de Umbral. */
+.pf-modelos { margin-block: 1.5rem 2.4rem; }
+.pf-modelos h2 { margin-bottom: .85rem; }
+.pf-modelos__grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,2vw,1.2rem); }
+.pf-modelo-card { display: flex; flex-direction: column; background: var(--paper,#fff); border: 1px solid var(--pf-line); border-radius: var(--radius,10px); overflow: hidden; box-shadow: 0 8px 20px #173b4b0b; }
+.pf-modelo-card > .pf-exterior { width: 100%; border-bottom: 1px solid var(--pf-line); }
+.pf-modelo-card__texto { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .3rem; padding: clamp(.85rem,2vw,1.15rem); }
+.pf-modelo-card__texto h3 { margin: 0; }
+.pf-modelo-card__datos { color: var(--pf-accent); font-weight: 700; font-size: .83rem; }
+.pf-modelo-card__texto button { margin-top: auto; }
+.pf-modelo-card__texto p:not(.pf-modelo-card__datos) { margin-bottom: .45rem; }
+.pf-selector { scroll-margin-top: 6.8rem; }
+.pf-vistas { display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; border: 1px solid var(--pf-line); border-radius: 8px; background: var(--paper,#fff); margin-bottom: .65rem; }
+.pf-vistas button { min-height: 38px; padding: .35rem .6rem; border: 0; border-radius: 6px; color: var(--pf-ink); background: transparent; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+.pf-vistas button[aria-pressed="true"] { color: #fff; background: var(--pf-accent); }
+.pf-vistas button[aria-pressed="false"]:hover { background: var(--tint,#e9f2f5); }
+.pf-vista-actual { width: 100%; display: grid; place-items: center; min-height: clamp(11rem,29vw,24rem); }
+.pf-exterior { display: block; width: 100%; height: auto; }
+.pf-lamina .pf-exterior, .pf-dialog .pf-exterior { border-radius: 8px; max-width: 740px; margin-inline: auto; }
+.pf-dialog .pf-exterior { margin-top: .55rem; }
+@media (max-width: 870px) { .pf-modelos__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .pf-modelos__grid { grid-template-columns: minmax(0,1fr); } }
