@@ -1,20 +1,19 @@
 # Umbral Propiedades
 
-Demo de corretaje inmobiliario. Puedes buscar propiedades, abrir sus fichas y comparar modelos de casas prefabricadas con sus plantas y especificaciones. El catálogo, los precios y las consultas son ficticios.
+Sitio de corretaje inmobiliario para explorar propiedades en venta o arriendo y comparar modelos de casas prefabricadas. El catálogo, los precios y las ubicaciones son de ejemplo.
 
-## Navegar el catálogo
+**[Probar la demo](https://roddry-byte.github.io/sitio-corretaje/)**
 
-- Busca desde el inicio o filtra por tipo y operación en **Propiedades**.
-- Ordena por superficie o por precio dentro de cada operación. La venta muestra el precio total y el arriendo, el mensual.
-- Guarda propiedades con el corazón y vuelve a ellas con **Favoritos**. Se guardan en el navegador, sin iniciar sesión.
-- Selecciona hasta tres fichas para abrir el comparador. Puedes cambiar de filtro sin perder la selección.
-- Alterna entre cuadrícula y lista. En cada ficha puedes consultar el precio y simular un pie sin ingresar datos personales.
-- Las referencias de crédito, subsidios y construcción enlazan a CMF, MINVU y Ley Chile. El precio base de la demo sigue en CLP y la interfaz lo convierte con la UF del 12/12/2026 para mantener los resultados reproducibles.
+Entra a **Propiedades** para probar los filtros o a **Prefabricadas** para recorrer el catálogo de modelos y ver sus plantas. La demo de GitHub Pages usa un catálogo JSON. El formulario de contacto se valida en el navegador y funciona como demostración.
 
-- La portada permite buscar por comuna o código y filtrar por operación y tipo. El carrusel destaca hasta seis fichas: prioriza variedad, favoritos y días de visita de los últimos 30 días en el navegador; cuando no hay actividad, usa la selección editorial. No recoge métricas globales.
-- El botón de ayuda abre el formulario de demostración. Para activar WhatsApp, coloca el número oficial en el atributo `data-whatsapp` de `#ayuda-flotante`, en formato internacional (solo dígitos). Abrirá un borrador en WhatsApp, sin enviar nada automáticamente.
+## Qué puedes hacer
 
-## Probar con PostgreSQL
+- Buscar propiedades por comuna o código, filtrar por operación y tipo y abrir cada ficha.
+- Guardar favoritos en el navegador y comparar hasta tres propiedades.
+- Explorar casas prefabricadas con imágenes, plantas amobladas y especificaciones.
+- Consultar precios en CLP o UF y simular el pie de una compra.
+
+## Ejecutar con PostgreSQL
 
 La interfaz está hecha con HTML, CSS y JavaScript. Python sirve la página y expone la API, y PostgreSQL aplica los filtros. Una propiedad puede tener varias fotos, guardadas en una tabla aparte y vinculadas por su código.
 
@@ -39,6 +38,8 @@ Abre [http://127.0.0.1:8000/](http://127.0.0.1:8000/). En **Propiedades**, junto
 - [db/buscar.sql](db/buscar.sql) contiene el SELECT parametrizado. Filtra por texto, operación, tipo o código.
 - [datos/propiedades-demo.json](datos/propiedades-demo.json) contiene los datos de ejemplo. Puedes volver a ejecutar la inicialización sin duplicar ni modificar filas ya cargadas.
 
-## Demo estática
+## Detalles de la demo
 
-En un alojamiento estático como GitHub Pages, el sitio usa el catálogo JSON y aplica los mismos filtros en el navegador. Abre la página desde un servidor web para que se carguen los módulos y el JSON. Las consultas de contacto se validan de forma local y no se envían a nadie.
+El carrusel de portada combina una selección inicial con la actividad guardada en el navegador. La conversión de CLP a UF usa el valor del 12/12/2026 para que los resultados sean reproducibles. Las referencias sobre crédito, subsidios y construcción enlazan a CMF, MINVU y Ley Chile.
+
+El botón de ayuda abre el formulario de demostración. Para configurar un contacto real en una instalación propia, agrega el número internacional, solo con dígitos, al atributo `data-whatsapp` de `#ayuda-flotante`. El sitio abrirá un borrador en WhatsApp.
